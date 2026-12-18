@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 data/index/
 data/raw/uploads/
+data/personal.db
+data/personal.db-*
