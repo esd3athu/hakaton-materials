@@ -29,6 +29,8 @@
     lastQuiz: null,
   };
 
+  const SKIP_KEY = 'mentor_onboarding_skipped';
+
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const WEEKDAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
@@ -307,6 +309,20 @@
     return data;
   }
 
+  // -------------------- Loading / retry helpers --------------------
+  function loadingBlock(widths) {
+    return `<div class="skeleton-stack">${(widths || ['60%', '40%']).map((width) => `<div class="skeleton" style="width:${width};height:12px"></div>`).join('')}</div>`;
+  }
+
+  function errorBlock(message, label = 'Повторить') {
+    return `<div class="retry-row"><span>${escapeHtml(message)}</span><button class="btn btn--ghost btn--sm" type="button" data-retry>${escapeHtml(label)}</button></div>`;
+  }
+
+  function bindRetry(root, fn) {
+    const button = root && root.querySelector('[data-retry]');
+    if (button) button.addEventListener('click', fn);
+  }
+
   // -------------------- Markdown (safe, minimal) --------------------
   function renderMarkdown(text) {
     const src = String(text ?? '').replace(/\r\n/g, '\n');
@@ -411,7 +427,12 @@
     state.route = route;
 
     $$('.view').forEach((v) => v.classList.toggle('is-active', v.id === `view-${route}`));
-    $$('.nav__item[data-route]').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.route === route));
+    $$('.nav__item[data-route]').forEach((btn) => {
+      const active = btn.dataset.route === route;
+      btn.classList.toggle('is-active', active);
+      if (active) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
 
     const meta = ROUTE_META[route];
     $('#pageTitle').textContent = meta.title;
@@ -507,7 +528,14 @@
       fillDisciplineSelects();
       return state.disciplines;
     } catch (e) {
-      if (!(e instanceof OfflineError)) console.warn('disciplines error', e);
+      if (!(e instanceof OfflineError)) {
+        const box = $('#kbDisciplineCards');
+        if (box) {
+          box.innerHTML = errorBlock('Не удалось загрузить дисциплины.');
+          bindRetry(box, loadDisciplines);
+        }
+        console.warn('disciplines error', e);
+      }
       return [];
     }
   }
@@ -519,7 +547,14 @@
       renderDocuments();
       return state.documents;
     } catch (e) {
-      if (!(e instanceof OfflineError)) console.warn('documents error', e);
+      if (!(e instanceof OfflineError)) {
+        const box = $('#docList');
+        if (box) {
+          box.innerHTML = errorBlock('Не удалось загрузить документы.');
+          bindRetry(box, loadDocuments);
+        }
+        console.warn('documents error', e);
+      }
       return [];
     }
   }
@@ -788,7 +823,7 @@
     const btn = $('#planSubmit');
     const out = $('#planResult');
     btn.disabled = true;
-    out.innerHTML = '<div class="empty-state"><div class="typing" style="justify-content:center"><span></span><span></span><span></span></div><p class="empty-state__text" style="margin-top:10px;">Собираю план по документам…</p></div>';
+    out.innerHTML = `<div class="skeleton-card">${loadingBlock(['55%', '82%', '70%', '76%'])}</div>`;
 
     try {
       const payload = { days: state.planDays };
@@ -796,12 +831,77 @@
       if (disc) payload.discipline = disc;
       const res = await api('/api/plan', { method: 'POST', body: payload });
       renderAnswerResult(out, res, 'План готов');
+      renderPlanActions(res?.answer);
     } catch (err) {
-      out.innerHTML = `<div class="empty-state"><p class="empty-state__title">Не удалось составить план</p><p class="empty-state__text">${escapeHtml(err.message)}</p></div>`;
+      out.innerHTML = errorBlock('Не удалось построить план.') + `<p class="empty-state__text" style="margin-top:8px">${escapeHtml(err.message)}</p>`;
+      bindRetry(out, () => $('#planSubmit').click());
       if (!(err instanceof OfflineError)) toast(err.message, 'error');
     } finally {
       btn.disabled = false;
     }
+  }
+
+  function renderPlanActions(answer) {
+    const out = $('#planResult');
+    if (!out) return;
+    const rows = [];
+    String(answer || '').split('\n').forEach((line) => {
+      const cells = line.split('|').map((part) => part.trim());
+      if (cells.length < 5 || !/^\d+$/.test(cells[1])) return;
+      const day = Number(cells[1]);
+      const topic = cells[2] || 'Тема';
+      if (!day || !topic) return;
+      rows.push({ day, topic, task: cells[3] || '' });
+    });
+    if (!rows.length) return;
+
+    out.insertAdjacentHTML('beforeend', `
+      <div class="plan-actions">
+        <h4>Перенести в задачи</h4>
+        <p>Пункты появятся в профиле и в «Моей неделе», а после выполнения принесут XP.</p>
+        <div class="plan-task-list">
+          ${rows.map((row, index) => {
+            const short = row.topic.length > 42 ? row.topic.slice(0, 42) + '…' : row.topic;
+            return `<button type="button" class="btn btn--ghost btn--sm" data-plan-task="${index}">День ${row.day}: ${escapeHtml(short)}</button>`;
+          }).join('')}
+        </div>
+      </div>`);
+
+    $$('[data-plan-task]', out).forEach((button) => {
+      button.addEventListener('click', async () => {
+        if (button.disabled) return;
+        if (!state.userId) {
+          toast('Сначала создайте профиль студента', 'warn');
+          openUserModal();
+          return;
+        }
+        const row = rows[Number(button.dataset.planTask)];
+        const label = button.textContent;
+        button.disabled = true;
+        button.textContent = `День ${row.day}: в плане ✓`;
+        try {
+          await api(`/api/users/${state.userId}/tasks`, {
+            method: 'POST',
+            body: {
+              title: `День ${row.day}: ${row.topic}`.slice(0, 200),
+              description: row.task,
+              planned_minutes: 30,
+              difficulty: 1,
+              priority: 2,
+              goal_id: null,
+            },
+          });
+          toast('Задача добавлена в профиль', 'success');
+          await loadTasks();
+          buildWeek({ silent: true, render: false });
+          renderPersonalViews();
+        } catch (err) {
+          button.disabled = false;
+          button.textContent = label;
+          if (!(err instanceof OfflineError)) toast(err.message, 'error');
+        }
+      });
+    });
   }
 
   async function runQuiz(e) {
@@ -809,7 +909,7 @@
     const btn = $('#quizSubmit');
     const out = $('#quizResult');
     btn.disabled = true;
-    out.innerHTML = '<div class="empty-state"><div class="typing" style="justify-content:center"><span></span><span></span><span></span></div><p class="empty-state__text" style="margin-top:10px;">Готовлю вопросы по теме…</p></div>';
+    out.innerHTML = `<div class="skeleton-card">${loadingBlock(['58%', '80%', '66%', '72%'])}</div>`;
 
     try {
       const payload = {
@@ -821,7 +921,8 @@
       const res = await api('/api/quiz', { method: 'POST', body: payload });
       renderQuizResult(out, res, payload.topic, payload.count);
     } catch (err) {
-      out.innerHTML = `<div class="empty-state"><p class="empty-state__title">Не удалось собрать вопросы</p><p class="empty-state__text">${escapeHtml(err.message)}</p></div>`;
+      out.innerHTML = errorBlock('Не удалось собрать проверочную.') + `<p class="empty-state__text" style="margin-top:8px">${escapeHtml(err.message)}</p>`;
+      bindRetry(out, () => $('#quizSubmit').click());
       if (!(err instanceof OfflineError)) toast(err.message, 'error');
     } finally {
       btn.disabled = false;
@@ -860,12 +961,114 @@
     container.innerHTML = `<div class="answer">${renderMarkdown(text)}</div><div class="result-meta">${badges.join('')}</div>${sourcesBlock}`;
   }
 
+  // -------------------- Interactive quiz --------------------
+  let liveQuiz = null;
+
+  function parseQuizAnswerText(answer) {
+    const text = String(answer || '');
+    const parts = text.split(/###\s*Ответы и пояснения/i);
+    const questionPart = parts[0] || '';
+    const answerPart = parts[1] || '';
+    const numbered = (part) => part.split('\n')
+      .map((line) => line.trim())
+      .filter((line) => /^\d+[.)]\s+\S/.test(line))
+      .map((line) => line.replace(/^\d+[.)]\s+/, '').trim());
+    const questions = numbered(questionPart);
+    const answers = numbered(answerPart);
+    return questions.map((question, index) => {
+      const raw = answers[index] || 'Ответ не найден в исходном ответе.';
+      const src = raw.match(/\[(\d+)\]\s*$/);
+      return {
+        question,
+        answer: raw.replace(/\s*\[\d+\]\s*$/, '').trim(),
+        source: src ? `Источник [${src[1]}]` : '',
+      };
+    });
+  }
+
+  function quizItemsFromResponse(res) {
+    const raw = Array.isArray(res?.quiz?.items) ? res.quiz.items : [];
+    const items = raw
+      .map((item) => {
+        const answerRaw = String(item?.answer || '');
+        const src = answerRaw.match(/\[(\d+)\]\s*$/);
+        return {
+          question: String(item?.question || '').trim(),
+          answer: answerRaw.replace(/\s*\[\d+\]\s*$/, '').trim() || 'Ответ не найден в документах.',
+          source: src ? `Источник [${src[1]}]` : '',
+        };
+      })
+      .filter((item) => item.question);
+    return items.length ? items : parseQuizAnswerText(res?.answer || '');
+  }
+
+  function liveQuizListHtml() {
+    if (!liveQuiz) return '';
+    return `<div class="quiz-list">${liveQuiz.items.map((item, index) => `
+      <div class="quiz-list-item">
+        <div class="quiz-list-item__q"><b>${index + 1}.</b> ${renderMarkdown(item.question)}</div>
+        <div class="quiz-list-item__a">${renderMarkdown(item.answer)}</div>
+        ${item.source ? `<small>${escapeHtml(item.source)}</small>` : ''}
+      </div>`).join('')}</div>`;
+  }
+
+  function drawLiveQuiz() {
+    if (!liveQuiz) return;
+    const host = liveQuiz.host;
+    if (!host) return;
+    const { items, index, known, repeat, revealed, showList } = liveQuiz;
+    const listBlock = showList ? liveQuizListHtml() : '';
+    const listBtn = `<button class="btn btn--ghost btn--sm" type="button" data-iq-list>${showList ? 'Скрыть все вопросы' : 'Все вопросы'}</button>`;
+
+    if (index >= items.length) {
+      const pct = Math.round((known / items.length) * 100);
+      const scoreOptions = Array.from({ length: items.length + 1 }, (_, i) => (
+        `<option value="${i}" ${i === known ? 'selected' : ''}>${i} из ${items.length}</option>`
+      )).join('');
+      host.innerHTML = `
+        <div class="iq-card" role="group" aria-label="Результат проверки">
+          <div class="iq-top"><b>Проверка завершена</b><span>${known} из ${items.length}</span></div>
+          <div class="iq-progress"><i style="width:${pct}%"></i></div>
+          <p class="iq-result">${pct >= 80 ? 'Отличный результат!' : pct >= 50 ? 'Хорошо, есть что повторить.' : 'Стоит пройти тему ещё раз.'}</p>
+          <p class="iq-note-text">Понятно: ${known}. Требует повторения: ${repeat.length}.</p>
+          <div class="quiz-actions">
+            <label class="quiz-score">
+              <span>Сколько верно?</span>
+              <select id="quizScore" class="select select--sm">${scoreOptions}</select>
+            </label>
+            <button class="btn btn--primary btn--sm" type="button" id="quizSaveResult">Сохранить результат</button>
+            <button class="btn btn--ghost btn--sm" type="button" data-iq-again>Пройти ещё раз</button>
+            ${listBtn}
+          </div>
+          ${listBlock}
+        </div>`;
+      return;
+    }
+
+    const item = items[index];
+    const pct = Math.round((index / items.length) * 100);
+    host.innerHTML = `
+      <div class="iq-card" role="group" aria-label="Интерактивная проверка">
+        <div class="iq-top"><b>Проверка знаний</b><span>Вопрос ${index + 1} из ${items.length}</span></div>
+        <div class="iq-progress"><i style="width:${pct}%"></i></div>
+        <div class="iq-question">${renderMarkdown(item.question)}</div>
+        ${revealed ? `<div class="iq-answer">${renderMarkdown(item.answer)}${item.source ? `<small>${escapeHtml(item.source)}</small>` : ''}</div>` : ''}
+        <div class="quiz-actions">
+          ${revealed
+            ? `<button class="btn btn--primary btn--sm" type="button" data-iq-known>Понятно</button><button class="btn btn--ghost btn--sm" type="button" data-iq-repeat>Повторить</button>`
+            : `<button class="btn btn--primary btn--sm" type="button" data-iq-reveal>Показать ответ</button>`}
+          ${listBtn}
+        </div>
+        ${listBlock}
+      </div>`;
+  }
+
   function renderQuizResult(container, res, topic, requested) {
     const quiz = res?.quiz || null;
-    const items = Array.isArray(quiz?.items) ? quiz.items : [];
-    const fallback = splitQuizText(res?.answer || '');
+    const items = quizItemsFromResponse(res);
     const total = items.length;
     state.lastQuiz = { topic: topic || 'без темы', total };
+    liveQuiz = null;
 
     const badges = [];
     if (res?.refused) badges.push('<span class="badge badge--warn">Недостаточно данных</span>');
@@ -897,46 +1100,35 @@
       }).join('')}</div>`;
     }
 
-    let quizBlock = '';
+    const note = quiz?.note ? `<p class="quiz-note">${escapeHtml(quiz.note)}</p>` : '';
+
     if (total) {
-      const note = quiz?.note ? `<p class="quiz-note">${escapeHtml(quiz.note)}</p>` : '';
-      quizBlock = `${note}<div class="quiz-list">${items.map((item, i) => `
-        <div class="quiz-card">
-          <div class="quiz-card__head">
-            <span class="quiz-card__num">${i + 1}</span>
-            <div class="quiz-card__q">${renderMarkdown(item.question || '')}</div>
-          </div>
-          <button class="quiz-card__toggle" type="button" data-quiz-answer="${i}" aria-expanded="false">Показать ответ</button>
-          <div class="quiz-card__answer is-hidden" data-quiz-answer-box="${i}">${renderMarkdown(item.answer || 'Ответ не найден в документах.')}</div>
-        </div>`).join('')}</div>`;
-    } else {
-      quizBlock = `<div class="answer">${renderMarkdown(fallback.questions || res?.answer || '')}</div>`;
+      container.innerHTML = `
+        ${note}
+        <div data-iq-host></div>
+        <div class="result-meta">${badges.join('')}</div>
+        ${sourcesBlock}`;
+      liveQuiz = {
+        items,
+        index: 0,
+        known: 0,
+        repeat: [],
+        revealed: false,
+        showList: false,
+        topic: topic || 'без темы',
+        total,
+        host: $('[data-iq-host]', container),
+      };
+      drawLiveQuiz();
+      return;
     }
 
-    const scoreOptions = Array.from({ length: total + 1 }, (_, i) => (
-      `<option value="${i}" ${i === total ? 'selected' : ''}>${i} из ${total}</option>`
-    )).join('');
-
-    const controls = total ? `
-      <div class="quiz-actions">
-        <button class="btn btn--ghost btn--sm" type="button" id="quizShowAll">Показать все ответы</button>
-        <label class="quiz-score">
-          <span>Сколько верно?</span>
-          <select id="quizScore" class="select select--sm">${scoreOptions}</select>
-        </label>
-        <button class="btn btn--primary btn--sm" type="button" id="quizSaveResult">Сохранить результат</button>
-      </div>` : (fallback.answers ? `
-      <div class="quiz-actions">
-        <button class="btn btn--ghost btn--sm" type="button" id="quizShowAnswers">Показать ответы</button>
-      </div>
-      <div class="quiz-answers is-hidden" id="quizAnswers">${renderMarkdown(fallback.answers)}</div>` : '');
-
+    // Фолбэк: API вернул только текст без структурированных вопросов.
     container.innerHTML = `
-      ${quizBlock}
+      ${note}
+      <div class="answer">${renderMarkdown(res?.answer || '')}</div>
       <div class="result-meta">${badges.join('')}</div>
-      ${controls}
-      ${sourcesBlock}
-    `;
+      ${sourcesBlock}`;
   }
 
   function questionsWord(n) {
@@ -1087,8 +1279,12 @@
   // -------------------- Personal: loaders --------------------
   function setUserId(id) {
     state.userId = id || null;
-    if (id) localStorage.setItem('mentor_user_id', String(id));
-    else localStorage.removeItem('mentor_user_id');
+    if (id) {
+      localStorage.setItem('mentor_user_id', String(id));
+      localStorage.removeItem(SKIP_KEY);
+    } else {
+      localStorage.removeItem('mentor_user_id');
+    }
   }
 
   async function loadUser() {
@@ -1976,6 +2172,8 @@
   function closeUserModal() {
     $('#userModal').classList.remove('is-open');
     $('#userModal').setAttribute('aria-hidden', 'true');
+    // Закрыли окно без выбора/создания профиля — не навязываем его при следующем визите.
+    if (!state.userId) localStorage.setItem(SKIP_KEY, '1');
   }
 
   async function createGoal(e) {
@@ -2357,6 +2555,51 @@
       if (e.target.closest('#quizSaveResult')) saveQuizResult();
     });
 
+    // interactive quiz controls
+    $('#quizResult').addEventListener('click', (e) => {
+      if (!liveQuiz) return;
+      if (e.target.closest('[data-iq-reveal]')) {
+        liveQuiz.revealed = true;
+        drawLiveQuiz();
+        return;
+      }
+      if (e.target.closest('[data-iq-known]')) {
+        liveQuiz.known += 1;
+        liveQuiz.index += 1;
+        liveQuiz.revealed = false;
+        drawLiveQuiz();
+        return;
+      }
+      if (e.target.closest('[data-iq-repeat]')) {
+        liveQuiz.repeat.push(liveQuiz.items[liveQuiz.index]);
+        liveQuiz.index += 1;
+        liveQuiz.revealed = false;
+        drawLiveQuiz();
+        return;
+      }
+      if (e.target.closest('[data-iq-again]')) {
+        liveQuiz.index = 0;
+        liveQuiz.known = 0;
+        liveQuiz.repeat = [];
+        liveQuiz.revealed = false;
+        liveQuiz.showList = false;
+        drawLiveQuiz();
+        return;
+      }
+      if (e.target.closest('[data-iq-list]')) {
+        liveQuiz.showList = !liveQuiz.showList;
+        drawLiveQuiz();
+      }
+    });
+
+    // Escape: закрыть открытые окна и мобильное меню
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if ($('#userModal')?.classList.contains('is-open')) closeUserModal();
+      if ($('#confirmModal')?.classList.contains('is-open')) closeConfirm(false);
+      closeSidebar();
+    });
+
     // study: week plan + skills
     // Optional chaining: старый закэшированный index.html не должен ломать весь app.js.
     $('#weekQuickForm')?.addEventListener('submit', createWeekStep);
@@ -2530,6 +2773,9 @@
 
     if (state.route === 'profile') refreshPersonal();
     if (state.route === 'knowledge') refreshKnowledge();
+
+    // Онбординг: при первом визите без профиля предлагаем создать его (можно пропустить).
+    if (!state.userId && localStorage.getItem(SKIP_KEY) !== '1') openUserModal();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
