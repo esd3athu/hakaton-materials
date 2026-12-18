@@ -1,42 +1,18 @@
 ﻿/**
- * ИИ-наставник УрФУ — frontend
- * Работает с FastAPI-бэкендом из mentor/api.py
+ * ИИ-наставник УрФУ — интерфейс, концепт 2.1
+ * Спокойный и предсказуемый UX: один акцент, меньше блоков,
+ * понятные действия на каждом экране.
  */
 (() => {
   'use strict';
 
-  // -------------------- State --------------------
-  const state = {
-    route: 'dashboard',
-    studyTab: 'plan',
-    profileTab: 'goals',
-    userId: Number(localStorage.getItem('mentor_user_id') || 0) || null,
-    user: null,
-    stats: null,
-    disciplines: [],
-    documents: [],
-    goals: [],
-    tasks: [],
-    schedule: [],
-    progress: null,
-    taskFilter: 'all',
-    planDays: 14,
-    chatBusy: false,
-    chatMode: 'answer',
-    confirm: null,
-    week: null,
-    streak: 0,
-    lastQuiz: null,
-  };
-
+  // -------------------- Константы и состояние --------------------
   const SKIP_KEY = 'mentor_onboarding_skipped';
-
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
   const WEEKDAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
   const WEEKDAYS_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-
-  const LIFE_AREAS = ['Учёба', 'Карьера', 'Здоровье', 'Отношения', 'Хобби', 'Финансы', 'Личное развитие'];
 
   const CHALLENGES = [
     'Откройте рабочую программу и выпишите 3 темы, которые вызывают вопросы.',
@@ -49,54 +25,10 @@
   ];
 
   const STUDY_BLOCKS = [
-    {
-      id: 'lecture',
-      ico: '🎓',
-      title: 'На лекции',
-      sub: 'Не записывайте всё подряд — фиксируйте структуру и вопросы.',
-      items: [
-        'До лекции: просмотрите тему и выпишите 2 вопроса.',
-        'На лекции: записывайте тезисы, а не каждое слово.',
-        'Помечайте непонятное знаком «?» и разберите после.',
-        'В конце: сформулируйте 3 главные мысли.',
-      ],
-    },
-    {
-      id: 'practice',
-      ico: '🛠️',
-      title: 'На практике',
-      sub: 'Цель — не списать, а понять, где ломается решение.',
-      items: [
-        'Разберите условие: что дано и что нужно найти.',
-        'Сначала решите маленький пример вручную.',
-        'Если ошибка — зафиксируйте, на каком шаге она возникла.',
-        'После: перескажите решение вслух или в 3 предложениях.',
-      ],
-    },
-    {
-      id: 'homework',
-      ico: '🧩',
-      title: 'Домашка',
-      sub: 'Начинайте с самого маленького шага на 15 минут.',
-      items: [
-        'Разбейте задание на шаги по 15–30 минут.',
-        'Сначала сделайте самый понятный шаг.',
-        'Не поняли — сформулируйте конкретный вопрос, а не «не получается».',
-        'Проверьте результат по критериям из документа.',
-      ],
-    },
-    {
-      id: 'repeat',
-      ico: '🔁',
-      title: 'Повторение',
-      sub: 'Память любит интервалы, а не ночь перед экзаменом.',
-      items: [
-        'Повторите тему через 1 день, 3 дня и неделю.',
-        'Закройте конспект и расскажите тему по памяти.',
-        'Смешивайте темы, а не зубрите один блок подряд.',
-        'Отмечайте темы, где ошиблись, — их повторяйте чаще.',
-      ],
-    },
+    { id: 'lecture', title: 'На лекции', sub: 'Фиксируйте структуру и вопросы, а не каждое слово.', items: ['До лекции: просмотрите тему и выпишите 2 вопроса.', 'На лекции: записывайте тезисы, а не всё подряд.', 'Помечайте непонятное знаком «?» и разберите после.', 'В конце: сформулируйте 3 главные мысли.'] },
+    { id: 'practice', title: 'На практике', sub: 'Цель — понять, где ломается решение.', items: ['Разберите условие: что дано и что нужно найти.', 'Сначала решите маленький пример вручную.', 'Если ошибка — зафиксируйте, на каком шаге она возникла.', 'После: перескажите решение вслух или в 3 предложениях.'] },
+    { id: 'homework', title: 'Домашка', sub: 'Начинайте с самого маленького шага на 15 минут.', items: ['Разбейте задание на шаги по 15–30 минут.', 'Сначала сделайте самый понятный шаг.', 'Не поняли — сформулируйте конкретный вопрос.', 'Проверьте результат по критериям из документа.'] },
+    { id: 'repeat', title: 'Повторение', sub: 'Память любит интервалы, а не ночь перед экзаменом.', items: ['Повторяйте тему через 1 день, 3 дня и неделю.', 'Закройте конспект и расскажите тему по памяти.', 'Смешивайте темы, а не зубрите один блок подряд.', 'Отмечайте темы, где ошиблись, — их повторяйте чаще.'] },
   ];
 
   const STUDY_TIPS = [
@@ -109,14 +41,39 @@
     'Совет дня: перед сессией важнее сон, чем ещё одна ночь конспектов.',
   ];
 
-  class OfflineError extends Error {
-    constructor() {
-      super('Нет связи с сервером');
-      this.name = 'OfflineError';
-    }
-  }
+  const ROUTE_META = {
+    home: { title: 'Сегодня', eyebrow: 'Главная' },
+    chat: { title: 'Наставник', eyebrow: 'Обучение' },
+    study: { title: 'Учёба', eyebrow: 'Обучение' },
+    profile: { title: 'Профиль', eyebrow: 'Мой прогресс' },
+    documents: { title: 'Документы', eyebrow: 'Материалы' },
+  };
 
-  // -------------------- Utils --------------------
+  const state = {
+    route: 'home',
+    studyTab: 'plan',
+    profileTab: 'goals',
+    userId: Number(localStorage.getItem('mentor_user_id') || 0) || null,
+    user: null,
+    health: null,
+    stats: null,
+    disciplines: [],
+    documents: [],
+    goals: [],
+    tasks: [],
+    schedule: [],
+    progress: null,
+    taskFilter: 'all',
+    planDays: 14,
+    chatBusy: false,
+    chatMode: 'answer',
+    week: null,
+    streak: 0,
+    lastQuiz: null,
+    confirm: null,
+  };
+
+  // -------------------- Мелкие утилиты --------------------
   function escapeHtml(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
@@ -129,19 +86,13 @@
   function fmtDate(iso) {
     if (!iso) return '';
     const d = new Date(iso + 'T00:00:00');
-    if (Number.isNaN(d.getTime())) return iso;
-    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+    return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
   }
 
   function fmtDateShort(iso) {
     if (!iso) return '';
     const d = new Date(iso + 'T00:00:00');
-    if (Number.isNaN(d.getTime())) return iso;
-    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
-  }
-
-  function dayName(n) {
-    return WEEKDAYS[Number(n)] || 'День';
+    return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
   }
 
   function initials(name) {
@@ -150,20 +101,9 @@
     return parts.slice(0, 2).map((p) => p[0].toUpperCase()).join('');
   }
 
-  function pad2(n) {
-    return String(n).padStart(2, '0');
-  }
-
-  function localDate(d = new Date()) {
-    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-  }
-
-  function addDays(d, n) {
-    const x = new Date(d);
-    x.setDate(x.getDate() + n);
-    return x;
-  }
-
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function localDate(d = new Date()) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+  function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
   function startOfWeek(date = new Date()) {
     const d = new Date(date);
     const day = (d.getDay() + 6) % 7;
@@ -171,13 +111,11 @@
     d.setHours(0, 0, 0, 0);
     return d;
   }
-
   function dayOfYear() {
     const now = new Date();
     const start = new Date(now.getFullYear(), 0, 0);
     return Math.floor((now - start) / 86400000);
   }
-
   function plural(n, one, few, many) {
     const abs = Math.abs(Number(n)) % 100;
     const last = abs % 10;
@@ -186,96 +124,66 @@
     if (last === 1) return one;
     return many;
   }
+  const tasksWord = (n) => plural(n, 'задача', 'задачи', 'задач');
+  const daysWord = (n) => plural(n, 'день', 'дня', 'дней');
+  const questionsWord = (n) => plural(n, 'вопрос', 'вопроса', 'вопросов');
 
-  function tasksWord(n) {
-    return plural(n, 'задача', 'задачи', 'задач');
+  function greetingWord() {
+    const h = new Date().getHours();
+    if (h < 5) return 'Доброй ночи';
+    if (h < 12) return 'Доброе утро';
+    if (h < 18) return 'Добрый день';
+    return 'Добрый вечер';
   }
 
-  function daysWord(n) {
-    return plural(n, 'день', 'дня', 'дней');
-  }
-
-  function personalKey(name) {
-    return `mentor_${name}_${state.userId || 'guest'}`;
-  }
-
+  function personalKey(name) { return `mentor_${name}_${state.userId || 'guest'}`; }
   function loadStore(name, fallback) {
     try {
       const raw = localStorage.getItem(personalKey(name));
       return raw === null ? fallback : JSON.parse(raw);
-    } catch {
-      return fallback;
-    }
+    } catch { return fallback; }
   }
-
   function saveStore(name, value) {
-    try {
-      localStorage.setItem(personalKey(name), JSON.stringify(value));
-    } catch {
-      /* ignore quota / private mode */
-    }
+    try { localStorage.setItem(personalKey(name), JSON.stringify(value)); } catch { /* ignore */ }
   }
 
-  function splitQuizText(text) {
-    const marker = '### Ответы и пояснения';
-    const index = text.indexOf(marker);
-    if (index >= 0) {
-      return {
-        questions: text.slice(0, index).trim(),
-        answers: text.slice(index).trim(),
-      };
-    }
-
-    // GigaChat иногда пишет «**Ответ:**» прямо внутри вопроса.
-    const parts = text.split(/(?=^##\s*Вопрос\s*\d+)/im);
-    const questions = [];
-    const answers = [];
-    for (const part of parts) {
-      const block = part.trim();
-      if (!/^##\s*Вопрос/i.test(block)) continue;
-      const head = block.match(/^##\s*Вопрос[^\n]*/i);
-      const header = head ? head[0] : '';
-      const rest = head ? block.slice(header.length) : block;
-      const answerMatch = rest.match(/\*\*Ответ:?\*\*/i);
-      if (answerMatch) {
-        const at = answerMatch.index;
-        questions.push(`${header}\n${rest.slice(0, at).trim()}`);
-        answers.push(`${header}\n${rest.slice(at).replace(/^\*\*Ответ:?\*\*\s*/i, '').trim()}`);
-      } else {
-        questions.push(block);
-      }
-    }
-    if (questions.length && answers.length) {
-      return {
-        questions: questions.join('\n\n'),
-        answers: ['### Ответы и пояснения', ...answers].join('\n\n'),
-      };
-    }
-    return { questions: text, answers: '' };
-  }
-
-  // -------------------- Offline handling --------------------
+  // -------------------- Offline / toast / modal --------------------
   let isOffline = false;
-
   function setOffline(flag) {
     isOffline = flag;
-    const banner = $('#offlineBanner');
-    if (banner) banner.classList.toggle('is-hidden', !flag);
+    $('#offlineBanner')?.classList.toggle('is-hidden', !flag);
     if (flag) setStatus(false);
   }
 
-  function toast(message, type = 'info', timeout = 3200) {
-    if (isOffline && type === 'error') return;
+  function toast(message, type = 'info', timeout = 3400) {
     const box = $('#toasts');
     if (!box) return;
     const el = document.createElement('div');
     el.className = `toast toast--${type}`;
     el.textContent = message;
     box.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('is-visible'));
     setTimeout(() => {
-      el.classList.add('is-leaving');
-      setTimeout(() => el.remove(), 200);
+      el.classList.remove('is-visible');
+      setTimeout(() => el.remove(), 220);
     }, timeout);
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add('is-open');
+    el.setAttribute('aria-hidden', 'false');
+  }
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('is-open');
+    el.setAttribute('aria-hidden', 'true');
+  }
+
+  class OfflineError extends Error {
+    constructor() { super('Нет связи с сервером'); this.name = 'OfflineError'; }
   }
 
   async function api(path, options = {}) {
@@ -284,21 +192,17 @@
       opts.headers['Content-Type'] = 'application/json';
       if (typeof opts.body !== 'string') opts.body = JSON.stringify(opts.body);
     }
-
     let res;
     try {
       res = await fetch(path, opts);
-    } catch (err) {
+    } catch {
       setOffline(true);
       throw new OfflineError();
     }
-
     setOffline(false);
-
     const text = await res.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch { data = { raw: text }; }
-
     if (!res.ok) {
       const detail = data?.detail || data?.message || `Ошибка ${res.status}`;
       const error = new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
@@ -309,28 +213,21 @@
     return data;
   }
 
-  // -------------------- Loading / retry helpers --------------------
-  function loadingBlock(widths) {
-    return `<div class="skeleton-stack">${(widths || ['60%', '40%']).map((width) => `<div class="skeleton" style="width:${width};height:12px"></div>`).join('')}</div>`;
+  // -------------------- Markdown (безопасный, минимальный) --------------------
+  function inlineMd(text) {
+    let s = escapeHtml(text);
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\[(\d{1,2})\]/g, '<span class="cite">[$1]</span>');
+    return s;
   }
 
-  function errorBlock(message, label = 'Повторить') {
-    return `<div class="retry-row"><span>${escapeHtml(message)}</span><button class="btn btn--ghost btn--sm" type="button" data-retry>${escapeHtml(label)}</button></div>`;
-  }
-
-  function bindRetry(root, fn) {
-    const button = root && root.querySelector('[data-retry]');
-    if (button) button.addEventListener('click', fn);
-  }
-
-  // -------------------- Markdown (safe, minimal) --------------------
   function renderMarkdown(text) {
     const src = String(text ?? '').replace(/\r\n/g, '\n');
     const lines = src.split('\n');
     let html = '';
     let inList = null;
     let para = [];
-
     const flushPara = () => {
       if (!para.length) return;
       html += `<p>${inlineMd(para.join(' '))}</p>`;
@@ -344,7 +241,6 @@
       const trimmed = lines[i].trim();
       if (!trimmed) { flushPara(); closeList(); continue; }
 
-      // Markdown table
       const next = (lines[i + 1] || '').trim();
       if (trimmed.startsWith('|') && next.startsWith('|') && /^[|\s:-]+$/.test(next) && next.includes('-')) {
         flushPara(); closeList();
@@ -352,35 +248,19 @@
         const header = parseRow(trimmed);
         const rows = [];
         let j = i + 2;
-        while (j < lines.length && lines[j].trim().startsWith('|')) {
-          rows.push(parseRow(lines[j]));
-          j++;
-        }
+        while (j < lines.length && lines[j].trim().startsWith('|')) { rows.push(parseRow(lines[j])); j++; }
         html += `<div class="table-wrap"><table><thead><tr>${header.map((h) => `<th>${inlineMd(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${inlineMd(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
         i = j - 1;
         continue;
       }
 
       const h = trimmed.match(/^(#{1,4})\s+(.*)$/);
-      if (h) {
-        flushPara(); closeList();
-        const level = h[1].length;
-        html += `<h${level}>${inlineMd(h[2])}</h${level}>`;
-        continue;
-      }
+      if (h) { flushPara(); closeList(); const level = h[1].length; html += `<h${level}>${inlineMd(h[2])}</h${level}>`; continue; }
 
-      if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
-        flushPara(); closeList();
-        html += '<hr>';
-        continue;
-      }
+      if (/^(-{3,}|\*{3,})$/.test(trimmed)) { flushPara(); closeList(); html += '<hr>'; continue; }
 
       const bq = trimmed.match(/^>\s?(.*)$/);
-      if (bq) {
-        flushPara(); closeList();
-        html += `<blockquote>${inlineMd(bq[1])}</blockquote>`;
-        continue;
-      }
+      if (bq) { flushPara(); closeList(); html += `<blockquote>${inlineMd(bq[1])}</blockquote>`; continue; }
 
       const ul = trimmed.match(/^[-*•]\s+(.*)$/);
       if (ul) {
@@ -405,63 +285,40 @@
     return html || `<p>${inlineMd(src)}</p>`;
   }
 
-  function inlineMd(text) {
-    let s = escapeHtml(text);
-    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
-    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    s = s.replace(/\[(\d{1,2})\]/g, '<span class="cite">[$1]</span>');
-    return s;
+  function sourcesDetails(sources) {
+    const list = Array.isArray(sources) ? sources : [];
+    if (!list.length) return '';
+    const items = list.map((s, i) => {
+      const n = s.n || i + 1;
+      const meta = [s.section, s.page ? `стр. ${s.page}` : null].filter(Boolean).join(' · ');
+      const snippet = String(s.snippet || '');
+      return `<div class="msg__source">
+        <b>[${n}] ${escapeHtml(s.source || 'Источник')}</b>
+        ${meta ? `<small>${escapeHtml(meta)}</small>` : ''}
+        ${snippet ? `<cite>${escapeHtml(snippet.slice(0, 260))}${snippet.length > 260 ? '…' : ''}</cite>` : ''}
+      </div>`;
+    }).join('');
+    return `<details class="msg__sources"><summary>Источники · ${list.length}</summary><div class="msg__sources-list">${items}</div></details>`;
   }
 
-  // -------------------- Routing --------------------
-  const ROUTE_META = {
-    dashboard: { title: 'Обзор', eyebrow: 'Рабочее пространство' },
-    chat:      { title: 'Наставник', eyebrow: 'Вопросы и ответы' },
-    study:     { title: 'Учёба', eyebrow: 'План и проверка знаний' },
-    knowledge: { title: 'База знаний', eyebrow: 'Документы и дисциплины' },
-    profile:   { title: 'Профиль', eyebrow: 'Мой прогресс' },
-  };
-
-  function setRoute(route, opts = {}) {
-    if (!ROUTE_META[route]) route = 'dashboard';
-    state.route = route;
-
-    $$('.view').forEach((v) => v.classList.toggle('is-active', v.id === `view-${route}`));
-    $$('.nav__item[data-route]').forEach((btn) => {
-      const active = btn.dataset.route === route;
-      btn.classList.toggle('is-active', active);
-      if (active) btn.setAttribute('aria-current', 'page');
-      else btn.removeAttribute('aria-current');
-    });
-
-    const meta = ROUTE_META[route];
-    $('#pageTitle').textContent = meta.title;
-    $('#pageEyebrow').textContent = meta.eyebrow;
-
-    if (opts.studyTab) setStudyTab(opts.studyTab);
-    if (opts.profileTab) setProfileTab(opts.profileTab);
-
-    if (opts.push !== false) location.hash = `#/${route}`;
-    closeSidebar();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    if (route === 'dashboard') renderDashboard();
-    if (route === 'study') renderStudyExtras();
-    if (route === 'profile') refreshPersonal();
-    if (route === 'knowledge') refreshKnowledge();
+  function loadingBlock(widths) {
+    return `<div class="skeleton-stack">${(widths || ['60%', '40%']).map((w) => `<div class="skeleton" style="width:${w};height:12px"></div>`).join('')}</div>`;
+  }
+  function errorBlock(message) {
+    return `<div class="retry-row"><span>${escapeHtml(message)}</span><button class="btn btn--ghost btn--sm" type="button" data-retry>Повторить</button></div>`;
+  }
+  function bindRetry(root, fn) {
+    const btn = root?.querySelector('[data-retry]');
+    if (btn) btn.addEventListener('click', fn);
   }
 
-  function routeFromHash() {
-    const m = (location.hash || '').match(/^#\/([a-z-]+)/);
-    return m && ROUTE_META[m[1]] ? m[1] : 'dashboard';
-  }
-
+  // -------------------- Роутинг и навигация --------------------
   function setStudyTab(tab) {
     if (!['plan', 'quiz'].includes(tab)) tab = 'plan';
     state.studyTab = tab;
     $$('#studyTabs .segmented__btn').forEach((b) => b.classList.toggle('is-active', b.dataset.studyTab === tab));
-    $('#study-plan').classList.toggle('is-active', tab === 'plan');
-    $('#study-quiz').classList.toggle('is-active', tab === 'quiz');
+    $('#study-plan')?.classList.toggle('is-active', tab === 'plan');
+    $('#study-quiz')?.classList.toggle('is-active', tab === 'quiz');
   }
 
   function setProfileTab(tab) {
@@ -471,21 +328,56 @@
     $$('.profile-tab').forEach((p) => p.classList.toggle('is-active', p.id === `ptab-${tab}`));
   }
 
-  function openSidebar() {
-    $('#sidebar').classList.add('is-open');
-    $('#sidebarOverlay').classList.add('is-open');
-  }
-  function closeSidebar() {
-    $('#sidebar').classList.remove('is-open');
-    $('#sidebarOverlay').classList.remove('is-open');
+  function routeFromHash() {
+    const m = (location.hash || '').match(/^#\/([a-z]+)/);
+    return m && ROUTE_META[m[1]] ? m[1] : 'home';
   }
 
-  // -------------------- Data loading --------------------
+  function setRoute(route, opts = {}) {
+    if (!ROUTE_META[route]) route = 'home';
+    state.route = route;
+    $$('.view').forEach((v) => v.classList.toggle('is-active', v.id === `view-${route}`));
+    $$('.nav__item[data-route]').forEach((btn) => {
+      const active = btn.dataset.route === route;
+      btn.classList.toggle('is-active', active);
+      if (active) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+    $('#pageTitle').textContent = ROUTE_META[route].title;
+    $('#pageEyebrow').textContent = ROUTE_META[route].eyebrow;
+    if (opts.studyTab) setStudyTab(opts.studyTab);
+    if (opts.profileTab) setProfileTab(opts.profileTab);
+    if (opts.push !== false) {
+      if (location.hash !== `#/${route}`) history.replaceState(null, '', `#/${route}`);
+    }
+    closeSidebar();
+    if (!opts.keepScroll) window.scrollTo({ top: 0 });
+
+    if (opts.skipLoad) return;
+    if (route === 'home') renderHome();
+    if (route === 'study') renderStudyExtras();
+    if (route === 'profile') refreshPersonal();
+    if (route === 'documents') refreshKnowledge();
+  }
+
+  function openSidebar() { $('#sidebar')?.classList.add('is-open'); $('#sidebarOverlay')?.classList.add('is-open'); }
+  function closeSidebar() { $('#sidebar')?.classList.remove('is-open'); $('#sidebarOverlay')?.classList.remove('is-open'); }
+
+  // -------------------- Данные: health / stats / documents --------------------
+  function setStatus(ok) {
+    const dot = $('#statusDot');
+    const text = $('#statusText');
+    if (!dot || !text) return;
+    dot.classList.toggle('is-ok', Boolean(ok));
+    dot.classList.toggle('is-bad', !ok);
+    text.textContent = ok ? 'Сервер работает' : 'Нет связи';
+  }
+
   async function loadHealth() {
     try {
       const h = await api('/api/health');
-      state.stats = h;
-      setStatus(true, h);
+      state.health = h;
+      setStatus(true);
       return h;
     } catch (e) {
       if (e instanceof OfflineError) setStatus(false);
@@ -493,27 +385,11 @@
     }
   }
 
-  function setStatus(ok, h) {
-    const dot = $('#statusDot');
-    const text = $('#statusText');
-    if (ok) {
-      dot.classList.add('is-ok');
-      dot.classList.remove('is-bad');
-      const docs = h?.documents ?? 0;
-      text.textContent = docs ? `База готова · ${docs} док.` : 'Сервис онлайн';
-    } else {
-      dot.classList.add('is-bad');
-      dot.classList.remove('is-ok');
-      text.textContent = 'Нет связи';
-    }
-  }
-
   async function loadStats() {
     try {
-      const s = await api('/api/stats');
-      state.stats = s;
+      state.stats = await api('/api/stats');
       renderStats();
-      return s;
+      return state.stats;
     } catch (e) {
       if (!(e instanceof OfflineError)) console.warn('stats error', e);
       return null;
@@ -561,57 +437,35 @@
 
   async function refreshKnowledge() {
     await Promise.allSettled([loadStats(), loadDisciplines(), loadDocuments()]);
+    renderHome();
   }
 
-  // -------------------- Render: stats / disciplines / documents --------------------
   function renderStats() {
     const s = state.stats || {};
     const docs = s.documents ?? 0;
     const chunks = s.chunks ?? 0;
     const disc = state.disciplines?.length ?? 0;
-
-    $('#statDocs').textContent = docs;
-    $('#statChunks').textContent = chunks;
-    $('#statDisciplines').textContent = disc;
     $('#kbDocs').textContent = docs;
     $('#kbChunks').textContent = chunks;
     $('#kbDisciplines').textContent = disc;
-
-    const note = $('#dashNote');
-    if (note) {
-      note.textContent = docs > 0
-        ? 'База готова к работе'
-        : 'База пуста — загрузите документы или демо-данные';
-    }
-
     $('#metaEmbedder').textContent = s.embedder || '—';
     $('#metaStore').textContent = s.vector_backend || '—';
     $('#metaLlm').textContent = s.llm_provider || 'extractive';
-    $('#footerMeta').textContent = `${s.llm_provider || 'extractive'} · ${s.embedder ? 'embeddings' : 'offline'}`;
+    $('#footerMeta').textContent = `${s.llm_provider || 'extractive'}${s.embedder ? ` · ${s.embedder}` : ''}`;
+    $('#homeNoDocs')?.classList.toggle('is-hidden', !(state.stats && !state.stats.ready));
+    renderHome();
   }
 
   function renderDisciplines() {
     const list = state.disciplines || [];
     const box = $('#kbDisciplineCards');
-    if (!box) return;
-
-    if (!list.length) {
-      box.innerHTML = '<div class="empty-hint">Пока пусто.</div>';
-    } else {
-      const colors = ['', '#5FCBAF', '#F0B58F', '#A9A6E8'];
-      box.innerHTML = list.map((d, i) => {
-        const name = d.name || 'Без названия';
-        const chunks = d.chunks ?? 0;
-        return `<span class="discipline-chip" title="${escapeHtml((d.sources || []).join(', '))}">
-          <span class="discipline-chip__dot" style="background:${colors[i % colors.length]}"></span>
-          ${escapeHtml(name)}
-          <span class="discipline-chip__count">${chunks}</span>
-        </span>`;
-      }).join('');
+    if (box) {
+      box.innerHTML = list.length
+        ? list.map((d) => `<div class="discipline-row"><b>${escapeHtml(d.name || 'Без названия')}</b><span>${d.chunks ?? 0} фр.</span></div>`).join('')
+        : '<p class="muted small">Пока пусто.</p>';
     }
-
-    $('#kbDisciplines').textContent = list.length;
-    $('#statDisciplines').textContent = list.length;
+    const stat = $('#kbDisciplines');
+    if (stat) stat.textContent = list.length;
   }
 
   function fillDisciplineSelects() {
@@ -619,7 +473,6 @@
     const options = ['<option value="">Все дисциплины</option>']
       .concat(list.map((d) => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`))
       .join('');
-
     ['chatDiscipline', 'planDiscipline', 'quizDiscipline'].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -633,135 +486,236 @@
     const list = state.documents || [];
     const box = $('#docList');
     if (!box) return;
-
     if (!list.length) {
-      box.innerHTML = '<div class="empty-hint">Документы ещё не загружены. Нажмите «Демо-данные», чтобы начать.</div>';
+      box.innerHTML = '<p class="empty-hint">Документы ещё не загружены. Нажмите «Демо-данные» или загрузите PDF/DOCX.</p>';
       return;
     }
-
     box.innerHTML = list.map((doc) => {
       const name = doc.source || doc.filename || doc.name || 'Документ';
       const ext = (name.split('.').pop() || 'file').slice(0, 4).toUpperCase();
       const disc = doc.discipline ? escapeHtml(doc.discipline) : 'Дисциплина не определена';
       const chunks = doc.chunks ?? null;
       return `<div class="doc-item">
-        <div class="doc-item__icon">${escapeHtml(ext)}</div>
+        <div class="doc-item__type">${escapeHtml(ext)}</div>
         <div class="doc-item__body">
           <div class="doc-item__name">${escapeHtml(name)}</div>
-          <div class="doc-item__meta">${disc}${chunks != null ? ` · ${chunks} фр.` : ''}</div>
+          <div class="doc-item__meta">${disc}${chunks != null ? ` · ${chunks} фрагментов` : ''}</div>
         </div>
       </div>`;
     }).join('');
   }
 
-  // -------------------- Chat --------------------
-  function appendMessage(role, text, meta = {}) {
-    const wrap = $('#chatMessages');
-    const el = document.createElement('div');
-    el.className = `message message--${role === 'user' ? 'user' : 'bot'}`;
+  // -------------------- Главная «Сегодня» --------------------
+  function renderHome() {
+    const noDocs = $('#homeNoDocs');
+    if (noDocs) noDocs.classList.toggle('is-hidden', !(state.stats && !state.stats.ready));
 
-    const avatar = role === 'user'
-      ? `<div class="message__avatar">${escapeHtml(initials(state.user?.display_name || 'Вы'))}</div>`
-      : '<div class="message__avatar">AI</div>';
-    const name = role === 'user' ? (state.user?.display_name || 'Вы') : 'Наставник';
+    const focus = $('#focusCard');
+    const goalBox = $('#goalCard');
+    const habitBox = $('#habitCard');
+    if (!focus || !goalBox || !habitBox) return;
 
-    let metaHtml = '';
-    if (meta.provider || meta.elapsed_ms || meta.hints) {
-      const badges = [];
-      if (meta.refused) badges.push('<span class="badge badge--warn">Нет точного ответа</span>');
-      else if (meta.confident === true) badges.push('<span class="badge badge--ok">Найдено в документах</span>');
-      if (meta.hints) badges.push('<span class="badge badge--soft">подсказки к ДЗ</span>');
-      if (meta.provider) badges.push(`<span class="badge badge--soft">${escapeHtml(meta.provider)}</span>`);
-      if (meta.elapsed_ms) badges.push(`<span class="badge">${Math.round(meta.elapsed_ms)} мс</span>`);
-      if (badges.length) metaHtml = `<div class="message__meta">${badges.join('')}</div>`;
-    }
+    const docsCount = state.stats?.documents ?? 0;
 
-    let sourcesHtml = '';
-    const sources = meta.sources || [];
-    if (sources.length) {
-      const items = sources.map((s, i) => {
-        const n = s.n || (i + 1);
-        const nameSrc = s.source || s.file || s.document || 'Источник';
-        const section = s.section ? ` · ${escapeHtml(s.section)}` : '';
-        const page = s.page ? ` · стр. ${escapeHtml(String(s.page))}` : '';
-        const quote = s.snippet || s.text || s.quote || '';
-        return `<div class="source-item">
-          <div class="source-item__head"><span class="source-item__n">[${n}]</span><span>${escapeHtml(nameSrc)}${section}${page}</span></div>
-          ${quote ? `<div class="source-item__quote">${escapeHtml(String(quote).slice(0, 280))}${String(quote).length > 280 ? '…' : ''}</div>` : ''}
+    if (!state.userId || !state.user) {
+      focus.innerHTML = `
+        <p class="focus-card__eyebrow">ИИ-наставник по обучению</p>
+        <h2 class="focus-card__title">Учитесь спокойно. Двигайтесь уверенно.</h2>
+        <p class="focus-card__lead">Наставник отвечает по вашим учебным документам и показывает источники. Создайте профиль — и здесь появится следующий шаг на сегодня.</p>
+        <div class="focus-stats">
+          <span><b>${docsCount}</b> ${plural(docsCount, 'документ', 'документа', 'документов')} в базе</span>
+          <span>Цели, план недели, проверка знаний и прогресс — в одном месте</span>
+        </div>
+        <div class="focus-next__actions">
+          <button class="btn btn--primary" type="button" data-open-profile>Создать профиль</button>
+          <button class="btn btn--ghost" type="button" data-route="chat">Спросить наставника</button>
         </div>`;
-      }).join('');
-      sourcesHtml = `<div class="sources">
-        <button type="button" class="sources__toggle" data-toggle-sources>
-          <span>Источники (${sources.length})</span>
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <div class="sources__list is-hidden">${items}</div>
-      </div>`;
+      goalBox.innerHTML = `
+        <p class="side-card__label">Цель</p>
+        <div class="side-card__title">Цель появится здесь</div>
+        <p class="side-card__text">Сформулируйте, к чему идёте — наставник предложит первый шаг и распределит его по неделе.</p>
+        <div class="side-card__actions"><button class="btn btn--ghost btn--sm" type="button" data-open-goal>Поставить цель</button></div>`;
+      habitBox.innerHTML = `
+        <p class="side-card__label">Ритм учёбы</p>
+        <div class="side-card__title">Маленькие шаги каждый день</div>
+        <p class="side-card__text">XP, серия дней и достижения помогают не бросать учёбу и видеть движение вперёд.</p>`;
+      return;
     }
 
-    el.innerHTML = `
-      ${avatar}
-      <div class="message__bubble">
-        <p class="message__name">${escapeHtml(name)}</p>
-        <div class="message__text">${renderMarkdown(text)}</div>
-        ${metaHtml}
-        ${sourcesHtml}
+    const user = state.user;
+    const p = state.progress || {};
+    const tasks = state.tasks || [];
+    const active = tasks
+      .filter((t) => t.status !== 'completed')
+      .sort((a, b) => {
+        const ap = Number(a.priority) || 2;
+        const bp = Number(b.priority) || 2;
+        if (bp !== ap) return bp - ap;
+        return String(a.due_date || '9999').localeCompare(String(b.due_date || '9999'));
+      });
+    const next = active[0];
+    const doneCount = tasks.filter((t) => t.status === 'completed').length;
+    const firstName = String(user.display_name || 'студент').trim().split(/\s+/)[0];
+
+    let nextBlock;
+    if (next) {
+      const goal = next.goal_id ? (state.goals || []).find((g) => Number(g.id) === Number(next.goal_id)) : null;
+      nextBlock = `
+        <div class="focus-next">
+          <p class="focus-next__label">Следующий шаг</p>
+          <div class="focus-next__title">${escapeHtml(next.title)}</div>
+          <div class="focus-next__meta">
+            <span>${Number(next.planned_minutes) || 30} мин</span>
+            ${next.due_date ? `<span>до ${escapeHtml(fmtDateShort(next.due_date))}</span>` : ''}
+            ${goal ? `<span>→ ${escapeHtml(goal.title)}</span>` : ''}
+          </div>
+          <div class="focus-next__actions">
+            <button class="btn btn--primary btn--sm" type="button" data-complete-task="${next.id}">Готово</button>
+            <button class="btn btn--ghost btn--sm" type="button" data-route="profile" data-profile-tab="tasks">Все задачи</button>
+          </div>
+        </div>`;
+    } else {
+      nextBlock = `
+        <div class="focus-next">
+          <p class="focus-next__label">Следующий шаг</p>
+          <div class="focus-next__title">${tasks.length ? 'Все задачи выполнены' : 'Задач пока нет'}</div>
+          <div class="focus-next__meta"><span>${tasks.length ? 'Отличная работа — можно поставить новую цель.' : 'Добавьте маленький шаг на 15–30 минут.'}</span></div>
+          <div class="focus-next__actions">
+            <button class="btn btn--primary btn--sm" type="button" data-route="profile" data-profile-tab="tasks">${tasks.length ? 'Новая задача' : 'Добавить задачу'}</button>
+            <button class="btn btn--ghost btn--sm" type="button" data-route="chat">Спросить наставника</button>
+          </div>
+        </div>`;
+    }
+
+    focus.innerHTML = `
+      <p class="focus-card__eyebrow">Сегодня</p>
+      <h2 class="focus-card__title">${greetingWord()}, ${escapeHtml(firstName)}</h2>
+      <p class="focus-card__lead">Один понятный шаг важнее длинного списка. Начните с него — остальное подождёт.</p>
+      ${nextBlock}
+      <div class="focus-stats">
+        <span><b>${doneCount}</b> из ${tasks.length} ${tasksWord(tasks.length)} выполнено</span>
+        <span><b>${p.xp ?? user.xp ?? 0}</b> XP · уровень <b>${p.level ?? 1}</b></span>
+        <span>серия <b>${state.streak}</b> ${daysWord(state.streak)}</span>
       </div>`;
 
-    wrap.appendChild(el);
-    wrap.scrollTop = wrap.scrollHeight;
-    return el;
-  }
+    const goals = state.goals || [];
+    const goal = [...goals].sort((a, b) => (Number(b.priority) || 2) - (Number(a.priority) || 2))[0];
+    if (goal) {
+      const steps = tasks.filter((t) => Number(t.goal_id) === Number(goal.id));
+      const stepsDone = steps.filter((t) => t.status === 'completed').length;
+      const pct = steps.length ? Math.round((stepsDone / steps.length) * 100) : 0;
+      const parts = goalDescriptionParts(goal.description);
+      goalBox.innerHTML = `
+        <p class="side-card__label">Ваша цель</p>
+        <div class="side-card__title">${escapeHtml(goal.title)}</div>
+        ${parts.result ? `<p class="side-card__text">Результат: ${escapeHtml(parts.result)}</p>` : ''}
+        <div class="side-card__meta">${steps.length ? `Шаги: ${stepsDone} из ${steps.length} · ${pct}%` : 'Шагов пока нет'}</div>
+        <div class="progress-track" style="margin-top:6px"><div class="progress-track__fill" style="width:${pct}%"></div></div>
+        <div class="side-card__actions"><button class="btn btn--ghost btn--sm" type="button" data-route="profile" data-profile-tab="goals">Все цели</button></div>`;
+    } else {
+      goalBox.innerHTML = `
+        <p class="side-card__label">Ваша цель</p>
+        <div class="side-card__title">Цель пока не выбрана</div>
+        <p class="side-card__text">Сформулируйте результат на ближайший месяц или семестр — наставник добавит первый шаг.</p>
+        <div class="side-card__actions"><button class="btn btn--ghost btn--sm" type="button" data-open-goal>Поставить цель</button></div>`;
+    }
 
-  function appendTyping() {
-    const wrap = $('#chatMessages');
-    const el = document.createElement('div');
-    el.className = 'message message--bot';
-    el.id = 'typingMsg';
-    el.innerHTML = `
-      <div class="message__avatar">AI</div>
-      <div class="message__bubble">
-        <p class="message__name">Наставник</p>
-        <div class="typing"><span></span><span></span><span></span></div>
+    const challenge = CHALLENGES[dayOfYear() % CHALLENGES.length];
+    const challengeDone = loadStore('challenge_done', null) === localDate();
+    habitBox.innerHTML = `
+      <p class="side-card__label">Привычка · серия ${state.streak} ${daysWord(state.streak)}</p>
+      <div class="side-card__title">Челлендж дня</div>
+      <p class="side-card__text">${escapeHtml(challenge)}</p>
+      <div class="side-card__actions">
+        <button class="btn ${challengeDone ? 'btn--ghost' : 'btn--primary'} btn--sm" type="button" data-challenge-btn ${challengeDone ? 'disabled' : ''}>${challengeDone ? 'Выполнено сегодня' : 'Отметить выполненным'}</button>
       </div>`;
-    wrap.appendChild(el);
-    wrap.scrollTop = wrap.scrollHeight;
   }
 
-  function removeTyping() {
-    $('#typingMsg')?.remove();
+  // -------------------- Чат --------------------
+  function chatWelcomeHtml() {
+    return `<div class="chat-welcome">
+      <p class="eyebrow">Наставник</p>
+      <h2 class="chat-welcome__title">Спросите про учёбу</h2>
+      <p class="chat-welcome__text">Я отвечу по загруженным документам и покажу источник. Если ответа в них нет — честно скажу об этом.</p>
+    </div>`;
+  }
+
+  function clearChat() {
+    const box = $('#chatMessages');
+    if (!box) return;
+    box.innerHTML = chatWelcomeHtml();
+    $('#chatSuggestions')?.classList.remove('is-hidden');
+  }
+
+  function autoGrow(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 140) + 'px';
   }
 
   function setChatMode(mode) {
     state.chatMode = mode === 'hints' ? 'hints' : 'answer';
-    $$('.chat-mode__btn').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.chatMode === state.chatMode);
-    });
+    $$('#chatModes [data-chat-mode]').forEach((b) => b.classList.toggle('is-active', b.dataset.chatMode === state.chatMode));
+    const hint = $('#chatModeHint');
+    if (hint) hint.textContent = state.chatMode === 'hints'
+      ? 'Наставник задаст наводящие вопросы и подскажет, где искать'
+      : 'Наставник объяснит материал по документам';
     const input = $('#chatInput');
-    const hint = $('.composer__hint');
-    if (input) {
-      input.placeholder = state.chatMode === 'hints'
-        ? 'Опишите домашнее задание — наставник задаст наводящие вопросы…'
-        : 'Напишите вопрос…';
-    }
-    if (hint) {
-      hint.textContent = state.chatMode === 'hints'
-        ? 'Режим подсказок: без готового решения, с наводящими вопросами · Enter — отправить'
-        : 'Enter — отправить, Shift+Enter — новая строка';
-    }
+    if (input) input.placeholder = state.chatMode === 'hints' ? 'Опишите задание или вопрос…' : 'Напишите вопрос…';
   }
+
+  function appendMessage(role, text, meta = {}) {
+    const box = $('#chatMessages');
+    if (!box) return null;
+    $('.chat-welcome', box)?.remove();
+    const el = document.createElement('div');
+    el.className = `msg msg--${role === 'user' ? 'user' : 'bot'}`;
+    const avatar = role === 'user' ? 'Вы' : 'AI';
+    const bubble = role === 'user'
+      ? `<div class="msg__bubble">${escapeHtml(text).replace(/\n/g, '<br>')}</div>`
+      : `<div class="msg__bubble md">${renderMarkdown(text)}</div>`;
+
+    let extra = '';
+    if (role !== 'user') {
+      const badges = [];
+      if (meta.refused) badges.push('<span class="badge badge--warn">Недостаточно данных</span>');
+      else if (meta.sources?.length) badges.push('<span class="badge badge--ok">Найдено в документах</span>');
+      if (meta.provider) badges.push(`<span class="badge badge--soft">${escapeHtml(meta.provider)}</span>`);
+      if (meta.elapsed_ms) badges.push(`<span class="badge">${Math.round(meta.elapsed_ms)} мс</span>`);
+      if (meta.hints) badges.push('<span class="badge badge--soft">Подсказки к ДЗ</span>');
+      if (badges.length) extra += `<div class="msg__meta">${badges.join('')}</div>`;
+      extra += sourcesDetails(meta.sources);
+    }
+    el.innerHTML = `<div class="msg__avatar" aria-hidden="true">${avatar}</div><div class="msg__content">${bubble}${extra}</div>`;
+    box.appendChild(el);
+    box.scrollTop = box.scrollHeight;
+    return el;
+  }
+
+  function appendTyping() {
+    const box = $('#chatMessages');
+    if (!box) return null;
+    $('.chat-welcome', box)?.remove();
+    const el = document.createElement('div');
+    el.className = 'msg msg--bot';
+    el.dataset.typing = '1';
+    el.innerHTML = `<div class="msg__avatar" aria-hidden="true">AI</div><div class="msg__content"><div class="msg__bubble"><span class="msg__typing"><i></i><i></i><i></i></span></div></div>`;
+    box.appendChild(el);
+    box.scrollTop = box.scrollHeight;
+    return el;
+  }
+  function removeTyping() { $$('[data-typing]').forEach((el) => el.remove()); }
 
   async function sendChat(question) {
     const q = String(question || '').trim();
     if (!q || state.chatBusy) return;
-
     state.chatBusy = true;
-    $('#chatSendBtn').disabled = true;
-    $('#chatSuggestions').style.display = 'none';
+    const sendBtn = $('#chatSendBtn');
+    if (sendBtn) sendBtn.disabled = true;
+    $('#chatSuggestions')?.classList.add('is-hidden');
 
     appendMessage('user', q);
-    $('#chatInput').value = '';
-    autoGrow($('#chatInput'));
+    const input = $('#chatInput');
+    if (input) { input.value = ''; autoGrow(input); }
     appendTyping();
 
     try {
@@ -771,17 +725,15 @@
         prompt = `${q.slice(0, 1600)}\n\nДействуй как наставник: не давай готовое решение. Задай 2–3 наводящих вопроса, подскажи, с чего начать и в каком разделе документа искать. Если вопрос не по учебным материалам — честно откажись.`;
       }
       const payload = { question: prompt };
-      const disc = $('#chatDiscipline').value;
+      const disc = $('#chatDiscipline')?.value;
       if (disc) payload.discipline = disc;
       if (state.userId) payload.user_id = state.userId;
-
       const res = await api('/api/ask', { method: 'POST', body: payload });
       removeTyping();
       appendMessage('bot', res?.answer || '(пустой ответ)', {
         sources: res?.sources || [],
         provider: res?.provider,
         elapsed_ms: res?.elapsed_ms,
-        confident: res?.confident,
         refused: res?.refused,
         hints,
       });
@@ -795,66 +747,97 @@
       }
     } finally {
       state.chatBusy = false;
-      $('#chatSendBtn').disabled = false;
-      $('#chatInput').focus();
+      if (sendBtn) sendBtn.disabled = false;
+      input?.focus();
     }
   }
 
-  function clearChat() {
-    $('#chatMessages').innerHTML = `
-      <div class="message message--bot">
-        <div class="message__avatar" aria-hidden="true">AI</div>
-        <div class="message__bubble">
-          <p class="message__name">Наставник</p>
-          <div class="message__text">Привет! Я помогу разобраться в учебных планах и рабочих программах. Спросите о сроках, лабораторных, зачётах или попросите составить план подготовки.</div>
-        </div>
-      </div>`;
-    $('#chatSuggestions').style.display = '';
+  // -------------------- План по темам --------------------
+  function badgeLine(res, okLabel, extra = []) {
+    const badges = [];
+    if (res?.refused) badges.push('<span class="badge badge--warn">Недостаточно данных</span>');
+    else badges.push(`<span class="badge badge--ok">${escapeHtml(okLabel)}</span>`);
+    extra.forEach((x) => badges.push(x));
+    if (res?.provider) badges.push(`<span class="badge badge--soft">${escapeHtml(res.provider)}</span>`);
+    if (res?.elapsed_ms) badges.push(`<span class="badge">${Math.round(res.elapsed_ms)} мс</span>`);
+    return `<div class="result-meta">${badges.join('')}</div>`;
   }
 
-  function autoGrow(el) {
-    el.style.height = 'auto';
-    el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+  function renderAnswerResult(container, res, okLabel) {
+    container.innerHTML = `
+      <div class="answer-block md">${renderMarkdown(res?.answer || '')}</div>
+      ${badgeLine(res, okLabel)}
+      ${sourcesDetails(res?.sources || [])}`;
   }
 
-  // -------------------- Plan / Quiz --------------------
   async function runPlan(e) {
     e?.preventDefault();
     const btn = $('#planSubmit');
     const out = $('#planResult');
+    if (!btn || !out || btn.disabled) return;
     btn.disabled = true;
+    btn.textContent = 'Составляю…';
     out.innerHTML = `<div class="skeleton-card">${loadingBlock(['55%', '82%', '70%', '76%'])}</div>`;
-
     try {
       const payload = { days: state.planDays };
-      const disc = $('#planDiscipline').value;
+      const disc = $('#planDiscipline')?.value;
       if (disc) payload.discipline = disc;
       const res = await api('/api/plan', { method: 'POST', body: payload });
       renderAnswerResult(out, res, 'План готов');
       renderPlanActions(res?.answer);
     } catch (err) {
-      out.innerHTML = errorBlock('Не удалось построить план.') + `<p class="empty-state__text" style="margin-top:8px">${escapeHtml(err.message)}</p>`;
+      out.innerHTML = `${errorBlock('Не удалось построить план.')}<p class="muted small" style="margin-top:8px">${escapeHtml(err.message)}</p>`;
       bindRetry(out, () => $('#planSubmit').click());
       if (!(err instanceof OfflineError)) toast(err.message, 'error');
     } finally {
       btn.disabled = false;
+      btn.textContent = 'Составить план';
     }
+  }
+
+  function parsePlanRows(answer) {
+    const lines = String(answer || '').split('\n');
+    const clean = (v) => String(v || '').replace(/\*\*/g, '').replace(/`/g, '').trim();
+    let header = null;
+    const rows = [];
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line.startsWith('|')) continue;
+      const cells = line.replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+      if (cells.every((c) => /^:?-{2,}:?$/.test(c.replace(/\s/g, '')))) continue;
+      if (!header) {
+        const dayIdx = cells.findIndex((c) => /^день$/i.test(clean(c)) || /^дн/i.test(clean(c)));
+        const topicIdx = cells.findIndex((c) => /тема/i.test(clean(c)));
+        if (dayIdx >= 0 && topicIdx >= 0) {
+          const taskIdx = cells.findIndex((c, idx) => idx !== dayIdx && idx !== topicIdx && /(что сделать|задач|практик|действ)/i.test(clean(c)));
+          header = { dayIdx, topicIdx, taskIdx };
+          continue;
+        }
+      }
+      const h = header || { dayIdx: 1, topicIdx: 2, taskIdx: 3 };
+      if (cells.length <= Math.max(h.dayIdx, h.topicIdx)) continue;
+      const day = Number(String(cells[h.dayIdx] || '').replace(/[^\d]/g, ''));
+      const topic = clean(cells[h.topicIdx]);
+      if (!day || !topic) continue;
+      rows.push({ day, topic, task: h.taskIdx >= 0 ? clean(cells[h.taskIdx]) : '' });
+    }
+    if (!rows.length) {
+      lines.forEach((line) => {
+        const cells = line.split('|').map((part) => part.trim());
+        if (cells.length < 5 || !/^\d+$/.test(cells[1])) return;
+        const day = Number(cells[1]);
+        const topic = clean(cells[2]) || 'Тема';
+        if (day && topic) rows.push({ day, topic, task: clean(cells[3]) });
+      });
+    }
+    return rows;
   }
 
   function renderPlanActions(answer) {
     const out = $('#planResult');
     if (!out) return;
-    const rows = [];
-    String(answer || '').split('\n').forEach((line) => {
-      const cells = line.split('|').map((part) => part.trim());
-      if (cells.length < 5 || !/^\d+$/.test(cells[1])) return;
-      const day = Number(cells[1]);
-      const topic = cells[2] || 'Тема';
-      if (!day || !topic) return;
-      rows.push({ day, topic, task: cells[3] || '' });
-    });
+    const rows = parsePlanRows(answer);
     if (!rows.length) return;
-
     out.insertAdjacentHTML('beforeend', `
       <div class="plan-actions">
         <h4>Перенести в задачи</h4>
@@ -866,12 +849,11 @@
           }).join('')}
         </div>
       </div>`);
-
     $$('[data-plan-task]', out).forEach((button) => {
       button.addEventListener('click', async () => {
         if (button.disabled) return;
         if (!state.userId) {
-          toast('Сначала создайте профиль студента', 'warn');
+          toast('Сначала создайте профиль — задачи сохраняются в нём', 'warn');
           openUserModal();
           return;
         }
@@ -904,64 +886,7 @@
     });
   }
 
-  async function runQuiz(e) {
-    e?.preventDefault();
-    const btn = $('#quizSubmit');
-    const out = $('#quizResult');
-    btn.disabled = true;
-    out.innerHTML = `<div class="skeleton-card">${loadingBlock(['58%', '80%', '66%', '72%'])}</div>`;
-
-    try {
-      const payload = {
-        topic: $('#quizTopic').value.trim(),
-        count: Number($('#quizCount').value || 5),
-      };
-      const disc = $('#quizDiscipline').value;
-      if (disc) payload.discipline = disc;
-      const res = await api('/api/quiz', { method: 'POST', body: payload });
-      renderQuizResult(out, res, payload.topic, payload.count);
-    } catch (err) {
-      out.innerHTML = errorBlock('Не удалось собрать проверочную.') + `<p class="empty-state__text" style="margin-top:8px">${escapeHtml(err.message)}</p>`;
-      bindRetry(out, () => $('#quizSubmit').click());
-      if (!(err instanceof OfflineError)) toast(err.message, 'error');
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  function renderAnswerResult(container, res, okLabel) {
-    const text = res?.answer || '';
-    const sources = res?.sources || [];
-
-    const badges = [];
-    if (res?.refused) badges.push('<span class="badge badge--warn">Недостаточно данных</span>');
-    else badges.push(`<span class="badge badge--ok">${escapeHtml(okLabel)}</span>`);
-    if (res?.provider) badges.push(`<span class="badge badge--soft">${escapeHtml(res.provider)}</span>`);
-    if (res?.elapsed_ms) badges.push(`<span class="badge">${Math.round(res.elapsed_ms)} мс</span>`);
-
-    let sourcesBlock = '';
-    if (sources.length) {
-      sourcesBlock = `<div class="result-sources">${sources.map((s, i) => {
-        const n = s.n || (i + 1);
-        const nameSrc = s.source || 'Источник';
-        const section = s.section ? ` · ${escapeHtml(s.section)}` : '';
-        const page = s.page ? ` · стр. ${escapeHtml(String(s.page))}` : '';
-        const quote = s.snippet || '';
-        return `<div class="result-source">
-          <div class="result-source__head">
-            <span class="result-source__n">[${n}]</span>
-            <span class="result-source__name">${escapeHtml(nameSrc)}</span>
-            <span class="result-source__meta">${section}${page}</span>
-          </div>
-          ${quote ? `<div class="result-source__text">${escapeHtml(String(quote).slice(0, 320))}${String(quote).length > 320 ? '…' : ''}</div>` : ''}
-        </div>`;
-      }).join('')}</div>`;
-    }
-
-    container.innerHTML = `<div class="answer">${renderMarkdown(text)}</div><div class="result-meta">${badges.join('')}</div>${sourcesBlock}`;
-  }
-
-  // -------------------- Interactive quiz --------------------
+  // -------------------- Проверка знаний --------------------
   let liveQuiz = null;
 
   function parseQuizAnswerText(answer) {
@@ -988,26 +913,24 @@
 
   function quizItemsFromResponse(res) {
     const raw = Array.isArray(res?.quiz?.items) ? res.quiz.items : [];
-    const items = raw
-      .map((item) => {
-        const answerRaw = String(item?.answer || '');
-        const src = answerRaw.match(/\[(\d+)\]\s*$/);
-        return {
-          question: String(item?.question || '').trim(),
-          answer: answerRaw.replace(/\s*\[\d+\]\s*$/, '').trim() || 'Ответ не найден в документах.',
-          source: src ? `Источник [${src[1]}]` : '',
-        };
-      })
-      .filter((item) => item.question);
+    const items = raw.map((item) => {
+      const answerRaw = String(item?.answer || '');
+      const src = answerRaw.match(/\[(\d+)\]\s*$/);
+      return {
+        question: String(item?.question || '').trim(),
+        answer: answerRaw.replace(/\s*\[\d+\]\s*$/, '').trim() || 'Ответ не найден в документах.',
+        source: src ? `Источник [${src[1]}]` : '',
+      };
+    }).filter((item) => item.question);
     return items.length ? items : parseQuizAnswerText(res?.answer || '');
   }
 
   function liveQuizListHtml() {
     if (!liveQuiz) return '';
     return `<div class="quiz-list">${liveQuiz.items.map((item, index) => `
-      <div class="quiz-list-item">
-        <div class="quiz-list-item__q"><b>${index + 1}.</b> ${renderMarkdown(item.question)}</div>
-        <div class="quiz-list-item__a">${renderMarkdown(item.answer)}</div>
+      <div class="quiz-list__item">
+        <b>${index + 1}. ${escapeHtml(item.question)}</b>
+        <div class="md" style="margin-top:3px">${renderMarkdown(item.answer)}</div>
         ${item.source ? `<small>${escapeHtml(item.source)}</small>` : ''}
       </div>`).join('')}</div>`;
   }
@@ -1018,7 +941,7 @@
     if (!host) return;
     const { items, index, known, repeat, revealed, showList } = liveQuiz;
     const listBlock = showList ? liveQuizListHtml() : '';
-    const listBtn = `<button class="btn btn--ghost btn--sm" type="button" data-iq-list>${showList ? 'Скрыть все вопросы' : 'Все вопросы'}</button>`;
+    const listBtn = `<button class="btn btn--ghost btn--sm" type="button" data-iq-list>${showList ? 'Скрыть вопросы' : 'Все вопросы'}</button>`;
 
     if (index >= items.length) {
       const pct = Math.round((known / items.length) * 100);
@@ -1026,16 +949,13 @@
         `<option value="${i}" ${i === known ? 'selected' : ''}>${i} из ${items.length}</option>`
       )).join('');
       host.innerHTML = `
-        <div class="iq-card" role="group" aria-label="Результат проверки">
-          <div class="iq-top"><b>Проверка завершена</b><span>${known} из ${items.length}</span></div>
-          <div class="iq-progress"><i style="width:${pct}%"></i></div>
-          <p class="iq-result">${pct >= 80 ? 'Отличный результат!' : pct >= 50 ? 'Хорошо, есть что повторить.' : 'Стоит пройти тему ещё раз.'}</p>
-          <p class="iq-note-text">Понятно: ${known}. Требует повторения: ${repeat.length}.</p>
+        <div class="quiz-box" role="group" aria-label="Результат проверки">
+          <div class="quiz-box__top"><b>Проверка завершена</b><span>${known} из ${items.length}</span></div>
+          <div class="quiz-progress"><i style="width:${pct}%"></i></div>
+          <p class="quiz-result">${pct >= 80 ? 'Отличный результат!' : pct >= 50 ? 'Хорошо, есть что повторить.' : 'Стоит пройти тему ещё раз.'}</p>
+          <p class="quiz-result-text">Понятно: ${known}. Требует повторения: ${repeat.length}.</p>
           <div class="quiz-actions">
-            <label class="quiz-score">
-              <span>Сколько верно?</span>
-              <select id="quizScore" class="select select--sm">${scoreOptions}</select>
-            </label>
+            <label class="quiz-score"><span>Сколько верно?</span><select id="quizScore" class="select select--sm">${scoreOptions}</select></label>
             <button class="btn btn--primary btn--sm" type="button" id="quizSaveResult">Сохранить результат</button>
             <button class="btn btn--ghost btn--sm" type="button" data-iq-again>Пройти ещё раз</button>
             ${listBtn}
@@ -1048,11 +968,11 @@
     const item = items[index];
     const pct = Math.round((index / items.length) * 100);
     host.innerHTML = `
-      <div class="iq-card" role="group" aria-label="Интерактивная проверка">
-        <div class="iq-top"><b>Проверка знаний</b><span>Вопрос ${index + 1} из ${items.length}</span></div>
-        <div class="iq-progress"><i style="width:${pct}%"></i></div>
-        <div class="iq-question">${renderMarkdown(item.question)}</div>
-        ${revealed ? `<div class="iq-answer">${renderMarkdown(item.answer)}${item.source ? `<small>${escapeHtml(item.source)}</small>` : ''}</div>` : ''}
+      <div class="quiz-box" role="group" aria-label="Проверка знаний">
+        <div class="quiz-box__top"><b>Проверка знаний</b><span>Вопрос ${index + 1} из ${items.length}</span></div>
+        <div class="quiz-progress"><i style="width:${pct}%"></i></div>
+        <div class="quiz-question md">${renderMarkdown(item.question)}</div>
+        ${revealed ? `<div class="quiz-answer"><div class="md">${renderMarkdown(item.answer)}</div>${item.source ? `<small>${escapeHtml(item.source)}</small>` : ''}</div>` : ''}
         <div class="quiz-actions">
           ${revealed
             ? `<button class="btn btn--primary btn--sm" type="button" data-iq-known>Понятно</button><button class="btn btn--ghost btn--sm" type="button" data-iq-repeat>Повторить</button>`
@@ -1069,74 +989,54 @@
     const total = items.length;
     state.lastQuiz = { topic: topic || 'без темы', total };
     liveQuiz = null;
-
-    const badges = [];
-    if (res?.refused) badges.push('<span class="badge badge--warn">Недостаточно данных</span>');
-    else badges.push('<span class="badge badge--ok">Вопросы готовы</span>');
-    if (total) badges.push(`<span class="badge">${total} ${questionsWord(total)}</span>`);
-    if (total && requested && requested !== total) {
-      badges.push(`<span class="badge badge--warn">запрошено ${requested}</span>`);
-    }
-    if (res?.provider) badges.push(`<span class="badge badge--soft">${escapeHtml(res.provider)}</span>`);
-    if (res?.elapsed_ms) badges.push(`<span class="badge">${Math.round(res.elapsed_ms)} мс</span>`);
-
-    let sourcesBlock = '';
-    const sources = res?.sources || [];
-    if (sources.length) {
-      sourcesBlock = `<div class="result-sources">${sources.map((s, i) => {
-        const n = s.n || (i + 1);
-        const nameSrc = s.source || 'Источник';
-        const section = s.section ? ` · ${escapeHtml(s.section)}` : '';
-        const page = s.page ? ` · стр. ${escapeHtml(String(s.page))}` : '';
-        const quote = s.snippet || '';
-        return `<div class="result-source">
-          <div class="result-source__head">
-            <span class="result-source__n">[${n}]</span>
-            <span class="result-source__name">${escapeHtml(nameSrc)}</span>
-            <span class="result-source__meta">${section}${page}</span>
-          </div>
-          ${quote ? `<div class="result-source__text">${escapeHtml(String(quote).slice(0, 320))}${String(quote).length > 320 ? '…' : ''}</div>` : ''}
-        </div>`;
-      }).join('')}</div>`;
-    }
-
+    const extra = [total ? `<span class="badge">${total} ${questionsWord(total)}</span>` : ''];
+    if (total && requested && requested !== total) extra.push(`<span class="badge badge--warn">запрошено ${requested}</span>`);
     const note = quiz?.note ? `<p class="quiz-note">${escapeHtml(quiz.note)}</p>` : '';
 
     if (total) {
       container.innerHTML = `
         ${note}
         <div data-iq-host></div>
-        <div class="result-meta">${badges.join('')}</div>
-        ${sourcesBlock}`;
+        ${badgeLine(res, 'Вопросы готовы', extra)}
+        ${sourcesDetails(res?.sources || [])}`;
       liveQuiz = {
-        items,
-        index: 0,
-        known: 0,
-        repeat: [],
-        revealed: false,
-        showList: false,
-        topic: topic || 'без темы',
-        total,
+        items, index: 0, known: 0, repeat: [], revealed: false, showList: false,
+        topic: topic || 'без темы', total,
         host: $('[data-iq-host]', container),
       };
       drawLiveQuiz();
       return;
     }
 
-    // Фолбэк: API вернул только текст без структурированных вопросов.
     container.innerHTML = `
       ${note}
-      <div class="answer">${renderMarkdown(res?.answer || '')}</div>
-      <div class="result-meta">${badges.join('')}</div>
-      ${sourcesBlock}`;
+      <div class="answer-block md">${renderMarkdown(res?.answer || '')}</div>
+      ${badgeLine(res, 'Вопросы готовы', extra)}
+      ${sourcesDetails(res?.sources || [])}`;
   }
 
-  function questionsWord(n) {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return 'вопрос';
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'вопроса';
-    return 'вопросов';
+  async function runQuiz(e) {
+    e?.preventDefault();
+    const btn = $('#quizSubmit');
+    const out = $('#quizResult');
+    if (!btn || !out || btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = 'Готовлю…';
+    out.innerHTML = `<div class="skeleton-card">${loadingBlock(['58%', '80%', '66%', '72%'])}</div>`;
+    try {
+      const payload = { topic: $('#quizTopic')?.value.trim() || '', count: Number($('#quizCount')?.value || 5) };
+      const disc = $('#quizDiscipline')?.value;
+      if (disc) payload.discipline = disc;
+      const res = await api('/api/quiz', { method: 'POST', body: payload });
+      renderQuizResult(out, res, payload.topic, payload.count);
+    } catch (err) {
+      out.innerHTML = `${errorBlock('Не удалось собрать проверочную.')}<p class="muted small" style="margin-top:8px">${escapeHtml(err.message)}</p>`;
+      bindRetry(out, () => $('#quizSubmit').click());
+      if (!(err instanceof OfflineError)) toast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Начать';
+    }
   }
 
   function getQuizHistory() {
@@ -1164,27 +1064,19 @@
     if (!state.userId) { openUserModal(); return; }
     const score = Number($('#quizScore')?.value || 0);
     const history = getQuizHistory();
-    history.push({
-      topic: state.lastQuiz.topic,
-      correct: score,
-      total: state.lastQuiz.total,
-      date: localDate(),
-    });
+    history.push({ topic: state.lastQuiz.topic, correct: score, total: state.lastQuiz.total, date: localDate() });
     saveStore('quiz_history', history.slice(-60));
     const btn = $('#quizSaveResult');
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = 'Сохранено';
-    }
+    if (btn) { btn.disabled = true; btn.textContent = 'Сохранено'; }
     toast('Результат сохранён', 'success');
     renderQuizStats();
     renderProfileBadges();
+    renderHome();
   }
 
   function renderQuizStats() {
     const history = getQuizHistory();
     const weak = computeWeakTopics(history);
-
     const weakBox = $('#weakTopics');
     if (weakBox) {
       weakBox.innerHTML = weak.length
@@ -1193,59 +1085,927 @@
             <span class="weak-row__name">${escapeHtml(item.topic)}</span>
             <span class="weak-row__bar"><span class="weak-row__fill" style="width:${Math.round(item.ratio * 100)}%"></span></span>
             <span class="weak-row__pct">${Math.round(item.ratio * 100)}%</span>
-          </div>
-        `).join('')
-        : '<div class="empty-hint">Пройдите проверочную и сохраните результат — здесь появятся темы, которые стоит повторить.</div>';
+          </div>`).join('')
+        : '<p class="empty-hint">Пройдите проверочную и сохраните результат — здесь появятся темы для повторения.</p>';
     }
-
     const historyBox = $('#quizHistory');
     if (historyBox) {
-      const rows = [...history].reverse().slice(0, 10);
+      const rows = [...history].reverse().slice(0, 8);
       historyBox.innerHTML = rows.length
         ? rows.map((item) => `
           <div class="quiz-history__row">
-            <span class="quiz-history__topic">${escapeHtml(item.topic || 'без темы')}</span>
+            <span>${escapeHtml(item.topic || 'без темы')}</span>
             <span class="quiz-history__meta">${Number(item.correct) || 0}/${Number(item.total) || 0} · ${escapeHtml(item.date || '')}</span>
-          </div>
-        `).join('')
-        : '<div class="empty-hint">История пуста. Сохранённые проверочные появятся здесь.</div>';
+          </div>`).join('')
+        : '<p class="empty-hint">Сохранённые проверочные появятся здесь.</p>';
     }
   }
 
-  // -------------------- Knowledge / upload --------------------
+  // -------------------- Учебные навыки --------------------
+  function studyState() {
+    const today = localDate();
+    const saved = loadStore('study', null);
+    if (!saved || saved.date !== today) return { date: today, items: {} };
+    return { date: today, items: saved.items || {} };
+  }
+
+  function renderSkills() {
+    const grid = $('#skillsGrid');
+    if (grid) {
+      const saved = studyState();
+      grid.innerHTML = STUDY_BLOCKS.map((block) => `
+        <div class="skill-card">
+          <div class="skill-card__title">${escapeHtml(block.title)}</div>
+          <p class="skill-card__sub">${escapeHtml(block.sub)}</p>
+          ${block.items.map((item, i) => {
+            const id = `${block.id}-${i}`;
+            const done = !!saved.items[id];
+            return `<label class="skill-check ${done ? 'is-done' : ''}">
+              <input type="checkbox" data-skill-id="${id}" ${done ? 'checked' : ''}>
+              <span>${escapeHtml(item)}</span>
+            </label>`;
+          }).join('')}
+        </div>`).join('');
+    }
+    const tipBox = $('#studyTip');
+    if (tipBox) {
+      const tip = STUDY_TIPS[dayOfYear() % STUDY_TIPS.length];
+      const idx = tip.indexOf(':');
+      tipBox.innerHTML = idx > 0
+        ? `<b>${escapeHtml(tip.slice(0, idx))}:</b>${escapeHtml(tip.slice(idx + 1))}`
+        : escapeHtml(tip);
+    }
+  }
+
+  function toggleSkill(id, checked) {
+    const saved = studyState();
+    if (checked) saved.items[id] = true;
+    else delete saved.items[id];
+    saveStore('study', saved);
+    renderSkills();
+  }
+
+  // -------------------- Неделя --------------------
+  function getPlanSettings() {
+    const saved = loadStore('plan', {});
+    const blocks = Array.isArray(saved?.blocks)
+      ? saved.blocks
+        .filter((b) => b && b.title)
+        .map((b) => ({
+          id: String(b.id || `${b.day}-${b.start}-${b.title}`),
+          day: Math.min(6, Math.max(0, Number(b.day) || 0)),
+          start: String(b.start || '18:00'),
+          end: String(b.end || '19:30'),
+          title: String(b.title),
+        }))
+      : [];
+    return {
+      hours: Number(saved?.hours) > 0 ? Number(saved.hours) : 2,
+      rest: Array.isArray(saved?.rest) ? saved.rest.map(Number) : [5, 6],
+      blocks,
+    };
+  }
+  function savePlanSettings(settings) { saveStore('plan', settings); }
+
+  function renderPlanSettings() {
+    const settings = getPlanSettings();
+    const hours = $('#planHours');
+    if (hours) hours.value = settings.hours;
+    const restBox = $('#planRestDays');
+    if (restBox) {
+      restBox.innerHTML = WEEKDAYS_SHORT.map((name, i) => (
+        `<button type="button" class="filter-chip ${settings.rest.includes(i) ? 'is-active' : ''}" data-plan-rest="${i}">${name}</button>`
+      )).join('');
+    }
+    renderBusyList();
+    renderScheduleList();
+  }
+
+  function renderBusyList() {
+    const box = $('#busyList');
+    if (!box) return;
+    const blocks = getPlanSettings().blocks || [];
+    box.innerHTML = blocks.length
+      ? blocks.slice().sort((a, b) => (a.day - b.day) || a.start.localeCompare(b.start)).map((block) => `
+        <div class="busy-item">
+          <div><b>${escapeHtml(block.title)}</b><small>${WEEKDAYS_SHORT[block.day] || ''} · ${escapeHtml(block.start)}–${escapeHtml(block.end)}</small></div>
+          <button class="schedule-item__del" type="button" data-del-busy="${escapeHtml(block.id)}" aria-label="Удалить блок">×</button>
+        </div>`).join('')
+      : '<p class="empty-hint">Пока ничего не добавлено — дни свободны для учёбы.</p>';
+  }
+
+  function renderScheduleList() {
+    const box = $('#scheduleList');
+    if (!box) return;
+    const list = [...(state.schedule || [])].sort((a, b) => (Number(a.weekday) - Number(b.weekday)) || String(a.start_time || '').localeCompare(String(b.start_time || '')));
+    box.innerHTML = list.length
+      ? list.map((item) => {
+        const meta = [
+          item.lesson_type || 'Занятие',
+          WEEKDAYS_SHORT[Number(item.weekday)] || '',
+          `${item.start_time || ''}–${item.end_time || ''}`,
+          item.room ? `ауд. ${item.room}` : null,
+        ].filter(Boolean).join(' · ');
+        return `<div class="schedule-item">
+          <div><b>${escapeHtml(item.subject || 'Занятие')}</b><small>${escapeHtml(meta)}</small></div>
+          <button class="schedule-item__del" type="button" data-del-schedule="${item.id}" aria-label="Удалить занятие">×</button>
+        </div>`;
+      }).join('')
+      : '<p class="empty-hint">Занятий пока нет — добавьте вручную или импортируйте .ics.</p>';
+  }
+
+  function scheduleForDay(day, dateStr) {
+    return (state.schedule || [])
+      .filter((item) => (item.event_date ? String(item.event_date).slice(0, 10) === dateStr : Number(item.weekday) === day))
+      .sort((a, b) => String(a.start_time || '').localeCompare(String(b.start_time || '')));
+  }
+  function timeToMinutes(value) {
+    const m = String(value || '').match(/^(\d{1,2}):(\d{2})/);
+    return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
+  }
+  function itemMinutes(start, end) { return Math.max(0, timeToMinutes(end) - timeToMinutes(start)); }
+  function dayCapacity(settings) { return Math.max(30, Math.round(Number(settings.hours || 2) * 60)); }
+
+  function readWeek() {
+    const week = loadStore('week', null);
+    if (!week || week.weekStart !== localDate(startOfWeek(new Date()))) return null;
+    return week;
+  }
+
+  function buildWeek(opts = {}) {
+    if (!state.userId) {
+      state.week = null;
+      if (opts.render !== false) renderWeek();
+      return;
+    }
+    const settings = getPlanSettings();
+    const active = (state.tasks || []).filter((t) => t.status !== 'completed');
+    const weekStartDate = startOfWeek(new Date());
+    const weekStart = localDate(weekStartDate);
+    const cap = dayCapacity(settings);
+    const capacities = {};
+    WEEKDAYS_SHORT.forEach((_, day) => { capacities[day] = cap; });
+
+    if (!active.length) {
+      state.week = { weekStart, capacities, assignments: {}, unassigned: [] };
+      saveStore('week', state.week);
+      if (opts.render !== false) renderWeek();
+      if (!opts.silent) toast('Активных задач нет — добавьте маленький шаг', 'info');
+      return;
+    }
+
+    const workDays = WEEKDAYS_SHORT.map((_, i) => i).filter((day) => !settings.rest.includes(day));
+    if (!workDays.length) {
+      toast('Оставьте хотя бы один рабочий день', 'warn');
+      renderWeek();
+      return;
+    }
+    const sorted = [...active].sort((a, b) => {
+      const byPriority = (Number(b.priority) || 2) - (Number(a.priority) || 2);
+      if (byPriority) return byPriority;
+      return (Number(b.difficulty) || 1) - (Number(a.difficulty) || 1);
+    });
+
+    const assignments = {};
+    let index = 0;
+    for (const day of workDays) {
+      let remaining = capacities[day];
+      while (index < sorted.length) {
+        const task = sorted[index];
+        const minutes = Number(task.planned_minutes) || 30;
+        if (minutes <= remaining || remaining === capacities[day]) {
+          assignments[task.id] = day;
+          remaining -= minutes;
+          index += 1;
+        } else {
+          break;
+        }
+      }
+    }
+    state.week = { weekStart, capacities, assignments, unassigned: sorted.slice(index).map((t) => t.id) };
+    saveStore('week', state.week);
+    if (opts.render !== false) renderWeek();
+    if (!opts.silent) {
+      const n = Object.keys(assignments).length;
+      toast(`Неделя собрана: ${n} ${tasksWord(n)} по дням`, 'success');
+      renderHome();
+    }
+  }
+
+  function renderWeek() {
+    const board = $('#weekBoard');
+    if (!board) return;
+    if (!state.userId) {
+      board.innerHTML = '<p class="empty-hint">Создайте профиль — и задачи распределятся по дням недели.</p>';
+      $('#weekNote').textContent = '';
+      return;
+    }
+    const settings = getPlanSettings();
+    const week = state.week || readWeek();
+    const assignments = week?.assignments || {};
+    const byId = new Map((state.tasks || []).map((t) => [Number(t.id), t]));
+    const weekStartDate = startOfWeek(new Date());
+    const today = localDate();
+
+    board.innerHTML = WEEKDAYS_SHORT.map((name, day) => {
+      const isRest = settings.rest.includes(day);
+      const date = addDays(weekStartDate, day);
+      const dateStr = localDate(date);
+      const dateLabel = date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+      const lessons = scheduleForDay(day, dateStr);
+      const busy = (settings.blocks || []).filter((b) => Number(b.day) === day).sort((a, b) => a.start.localeCompare(b.start));
+      const dayTasks = Object.entries(assignments)
+        .filter(([, value]) => Number(value) === day)
+        .map(([id]) => byId.get(Number(id)))
+        .filter(Boolean);
+      const load = dayTasks.reduce((sum, t) => sum + (Number(t.planned_minutes) || 30), 0);
+      const cap = dayCapacity(settings);
+
+      const timeline = [
+        ...lessons.map((item) => ({ kind: 'lesson', start: item.start_time || '', end: item.end_time || '', item })),
+        ...busy.map((block) => ({ kind: 'busy', start: block.start || '', end: block.end || '', item: block })),
+      ].sort((a, b) => (timeToMinutes(a.start) - timeToMinutes(b.start)) || (timeToMinutes(a.end) - timeToMinutes(b.end)));
+
+      const timelineHtml = timeline.map((entry) => {
+        if (entry.kind === 'lesson') {
+          const item = entry.item;
+          const meta = [item.lesson_type || 'Занятие', item.room ? `ауд. ${item.room}` : null].filter(Boolean).join(' · ');
+          return `<div class="week-lesson">
+            <span class="week-lesson__time">${escapeHtml(item.start_time || '')}–${escapeHtml(item.end_time || '')}</span>
+            <div class="week-lesson__title">${escapeHtml(item.subject || 'Занятие')}</div>
+            <div class="week-lesson__meta">${escapeHtml(meta)}</div>
+          </div>`;
+        }
+        const block = entry.item;
+        return `<div class="week-busy">
+          <span class="week-busy__time">${escapeHtml(block.start)}–${escapeHtml(block.end)}</span>
+          <div class="week-busy__title">${escapeHtml(block.title)}</div>
+        </div>`;
+      }).join('');
+
+      const tasksHtml = dayTasks.map((task) => {
+        const done = task.status === 'completed';
+        return `<div class="week-task ${done ? 'is-done' : ''}">
+          <div class="week-task__title ${done ? 'is-done' : ''}">${escapeHtml(task.title)}</div>
+          <div class="week-task__meta">
+            <span>${Number(task.planned_minutes) || 30} мин</span>
+            ${done ? '<span>выполнено</span>' : `<button class="week-task__done" type="button" data-complete-task="${task.id}">Готово</button>`}
+          </div>
+        </div>`;
+      }).join('');
+
+      const hasAny = timeline.length || dayTasks.length;
+      return `<div class="week-day ${isRest ? 'is-rest' : ''} ${dateStr === today ? 'is-today' : ''}">
+        <div class="week-day__head">
+          <div class="week-day__name"><span>${name}</span><span class="week-day__date">${dateLabel}</span></div>
+          <div class="week-day__load">${isRest ? 'отдых' : `${load}/${cap} мин`}</div>
+        </div>
+        <div class="week-day__body">
+          ${timeline.length ? `<div class="week-day__label">Расписание</div>${timelineHtml}` : ''}
+          ${dayTasks.length ? `<div class="week-day__label">Задачи</div>${tasksHtml}` : ''}
+          ${!hasAny ? `<div class="week-day__empty">${isRest ? 'свободно' : 'нет задач'}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    const unassigned = (week?.unassigned || []).map((id) => byId.get(Number(id))).filter(Boolean);
+    const notes = [];
+    if (unassigned.length) notes.push(`Не поместилось: ${unassigned.map((t) => t.title).join(', ')}. Увеличьте часы или сократите задачи.`);
+    else if (!(state.tasks || []).some((t) => t.status !== 'completed')) notes.push('Активных задач нет — добавьте маленький шаг в профиле.');
+    else if (!week) notes.push('Нажмите «Собрать неделю», чтобы распределить задачи по дням.');
+    else notes.push('Занятия и дела вне учёбы показаны в расписании дней. Настроить нагрузку и расписание можно кнопкой «Настроить».');
+    const note = $('#weekNote');
+    if (note) note.textContent = notes.join(' ');
+  }
+
+  // -------------------- Персональные данные --------------------
+  function setUserId(id) {
+    state.userId = id || null;
+    if (id) {
+      localStorage.setItem('mentor_user_id', String(id));
+      localStorage.removeItem(SKIP_KEY);
+    } else {
+      localStorage.removeItem('mentor_user_id');
+    }
+  }
+
+  async function loadUser() {
+    if (!state.userId) { state.user = null; renderUser(); return null; }
+    try {
+      state.user = await api(`/api/users/${state.userId}`);
+      renderUser();
+      return state.user;
+    } catch (e) {
+      if (e.status === 404) { state.user = null; setUserId(null); renderUser(); }
+      return null;
+    }
+  }
+
+  async function loadGoals() {
+    if (!state.userId) { state.goals = []; renderGoals(); fillGoalSelect(); return []; }
+    try {
+      const d = await api(`/api/users/${state.userId}/goals`);
+      state.goals = d?.items || [];
+      renderGoals(); fillGoalSelect();
+      return state.goals;
+    } catch { state.goals = []; renderGoals(); fillGoalSelect(); return []; }
+  }
+
+  async function loadTasks() {
+    if (!state.userId) { state.tasks = []; renderTasks(); return []; }
+    try {
+      const d = await api(`/api/users/${state.userId}/tasks`);
+      state.tasks = d?.items || [];
+      renderTasks();
+      return state.tasks;
+    } catch { state.tasks = []; renderTasks(); return []; }
+  }
+
+  async function loadSchedule() {
+    if (!state.userId) { state.schedule = []; renderScheduleList(); renderWeek(); return []; }
+    try {
+      const d = await api(`/api/users/${state.userId}/schedule`);
+      state.schedule = Array.isArray(d) ? d : (d?.items || d?.schedule || d?.events || []);
+      renderScheduleList(); renderWeek();
+      return state.schedule;
+    } catch { state.schedule = []; renderScheduleList(); renderWeek(); return []; }
+  }
+
+  async function loadProgress() {
+    if (!state.userId) { state.progress = null; renderProgress(); return null; }
+    try {
+      state.progress = await api(`/api/users/${state.userId}/progress`);
+      renderProgress();
+      return state.progress;
+    } catch { state.progress = null; renderProgress(); return null; }
+  }
+
+  function updateStreak() {
+    if (!state.userId) { state.streak = 0; return; }
+    const today = localDate();
+    const last = loadStore('last_visit', null);
+    let streak = Number(loadStore('streak', 0)) || 0;
+    if (last === today) { state.streak = streak || 1; return; }
+    const yesterday = localDate(addDays(new Date(), -1));
+    streak = last === yesterday ? streak + 1 : 1;
+    saveStore('last_visit', today);
+    saveStore('streak', streak);
+    state.streak = streak;
+  }
+
+  async function refreshPersonal() {
+    await loadUser();
+    updateStreak();
+    if (state.userId) {
+      await Promise.allSettled([loadGoals(), loadTasks(), loadSchedule(), loadProgress()]);
+    } else {
+      renderGoals(); renderTasks(); renderWeek(); renderProgress(); renderScheduleList();
+    }
+    renderPersonalViews();
+  }
+
+  function renderPersonalViews() {
+    updateStreak();
+    renderHome();
+    renderGoals();
+    renderTasks();
+    renderWeek();
+    renderSkills();
+    renderQuizStats();
+    renderProgress();
+    renderScheduleList();
+  }
+
+  // -------------------- Профиль --------------------
+  function renderUser() {
+    const guest = !state.userId || !state.user;
+    const name = guest ? 'Гость' : (state.user.display_name || 'Студент');
+    const sub = guest
+      ? 'Создать профиль'
+      : ([state.user.specialty, state.user.study_year ? `${state.user.study_year} курс` : null].filter(Boolean).join(' · ') || 'Профиль активен');
+    $('#userName').textContent = name;
+    $('#userSub').textContent = sub;
+    $('#userAvatar').textContent = initials(guest ? 'Г' : name);
+    $('#profileName').textContent = guest ? 'Гость' : name;
+    $('#profileMeta').textContent = guest
+      ? 'Создайте профиль, чтобы сохранять цели и прогресс'
+      : [state.user.university || 'УрФУ', state.user.specialty, state.user.study_year ? `${state.user.study_year} курс` : null].filter(Boolean).join(' · ');
+    $('#profileAvatar').textContent = initials(guest ? 'Г' : name);
+  }
+
+  function renderProgress() {
+    const p = state.progress;
+    const user = state.user;
+    const xp = p?.xp ?? user?.xp ?? 0;
+    const level = p?.level ?? (Math.floor(xp / 100) + 1);
+    const inLevel = p?.xp_in_level ?? (xp % 100);
+    $('#levelNum').textContent = state.userId ? level : 1;
+    $('#xpNum').textContent = state.userId ? xp : 0;
+    const bar = $('#xpBar');
+    if (bar) bar.style.width = `${state.userId ? Math.min(100, Math.max(0, inLevel)) : 0}%`;
+    $('#xpHint').textContent = state.userId ? `${inLevel} / 100 XP до следующего уровня` : 'Создайте профиль, чтобы видеть прогресс';
+    $('#pStatDone').textContent = p?.completed_tasks ?? 0;
+    $('#pStatTotal').textContent = p?.total_tasks ?? 0;
+    $('#pStatStreak').textContent = state.userId ? (state.streak || 0) : 0;
+
+    const achievements = p?.achievements || [];
+    const box = $('#achievementsList');
+    if (box) {
+      box.innerHTML = state.userId
+        ? achievements.map((a) => `<span class="achievement" title="${escapeHtml(a.description || '')}">★ ${escapeHtml(a.title || a.code || 'Достижение')}</span>`).join('')
+        : '';
+    }
+    renderProfileBadges();
+  }
+
+  function renderProfileBadges() {
+    const box = $('#profileBadges');
+    if (!box) return;
+    if (!state.userId) { box.innerHTML = ''; return; }
+    const p = state.progress || {};
+    const xp = Number(p.xp) || 0;
+    const level = Number(p.level) || 1;
+    const completed = Number(p.completed_tasks) || 0;
+    const history = getQuizHistory();
+    const weak = computeWeakTopics(history);
+    const badges = [
+      ['Цель поставлена', (state.goals || []).length > 0],
+      ['Первый шаг', completed >= 1],
+      ['10 задач', completed >= 10],
+      ['100 XP', xp >= 100],
+      ['Уровень 3', level >= 3],
+      ['Серия 7 дней', (state.streak || 0) >= 7],
+      ['5 проверочных', history.length >= 5],
+      ['Слабые темы найдены', weak.length > 0],
+    ];
+    box.innerHTML = badges.map(([title, ok]) => `<span class="personal-badge ${ok ? 'is-on' : ''}">${ok ? '✓' : '○'} ${escapeHtml(title)}</span>`).join('');
+  }
+
+  function goalDescriptionParts(description) {
+    const parts = { areas: '', why: '', result: '' };
+    for (const raw of String(description || '').split('\n')) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (/^Сферы:/i.test(line)) parts.areas = line.replace(/^Сферы:\s*/i, '');
+      else if (/^Почему важно:/i.test(line)) parts.why = line.replace(/^Почему важно:\s*/i, '');
+      else if (/^Измеримый результат:/i.test(line)) parts.result = line.replace(/^Измеримый результат:\s*/i, '');
+      else if (!parts.why) parts.why = line;
+    }
+    return parts;
+  }
+
+  function taskItemHtml(t, opts = {}) {
+    const done = t.status === 'completed';
+    const xp = (Number(t.difficulty) || 1) * 10;
+    const due = t.due_date ? fmtDateShort(t.due_date) : null;
+    const goal = t.goal_id ? (state.goals || []).find((g) => Number(g.id) === Number(t.goal_id)) : null;
+    return `<div class="task-item">
+      <button class="task-item__check ${done ? 'is-done' : ''}" type="button" data-complete-task="${t.id}" aria-label="${done ? 'Выполнено' : 'Отметить выполненным'}" ${done ? 'disabled' : ''}>
+        ${done ? '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 4 4 10-10"/></svg>' : ''}
+      </button>
+      <div class="task-item__body">
+        <div class="task-item__title ${done ? 'is-done' : ''}">${escapeHtml(t.title)}</div>
+        <div class="task-item__meta">
+          ${opts.showGoal !== false && goal ? `<span class="task-item__goal">→ ${escapeHtml(goal.title)}</span>` : ''}
+          ${due ? `<span>${escapeHtml(due)}</span>` : ''}
+          ${t.planned_minutes ? `<span>${t.planned_minutes} мин</span>` : ''}
+        </div>
+      </div>
+      <span class="task-item__xp">+${xp} XP</span>
+    </div>`;
+  }
+
+  function renderTasks() {
+    const box = $('#tasksList');
+    if (!box) return;
+    if (!state.userId) {
+      box.innerHTML = '<p class="empty-hint">Создайте профиль, чтобы добавлять задачи.</p>';
+      return;
+    }
+    const all = state.tasks || [];
+    let list = all;
+    if (state.taskFilter === 'planned') list = all.filter((t) => t.status !== 'completed');
+    if (state.taskFilter === 'completed') list = all.filter((t) => t.status === 'completed');
+    list = [...list].sort((a, b) => {
+      const ad = a.status === 'completed' ? 1 : 0;
+      const bd = b.status === 'completed' ? 1 : 0;
+      if (ad !== bd) return ad - bd;
+      return String(a.due_date || '9999').localeCompare(String(b.due_date || '9999'));
+    });
+    if (!list.length) {
+      box.innerHTML = all.length
+        ? '<p class="empty-hint">В этом фильтре задач нет.</p>'
+        : '<div class="goal-empty"><p class="goal-empty__title">Пока нет задач</p><p class="goal-empty__text">Добавьте маленький шаг на 15–30 минут — он появится в «Моей неделе» и принесёт XP.</p><button class="btn btn--primary btn--sm" type="button" data-open-task>Добавить задачу</button></div>';
+      return;
+    }
+    box.innerHTML = list.map((t) => taskItemHtml(t)).join('');
+  }
+
+  function renderGoals() {
+    const box = $('#goalsList');
+    if (!box) return;
+    if (!state.userId) {
+      box.innerHTML = '<div class="goal-empty"><p class="goal-empty__title">Цели живут в профиле</p><p class="goal-empty__text">Создайте профиль, чтобы ставить цели, добавлять шаги и видеть прогресс.</p><button class="btn btn--primary btn--sm" type="button" data-open-profile>Создать профиль</button></div>';
+      return;
+    }
+    const goals = state.goals || [];
+    const tasks = state.tasks || [];
+    if (!goals.length) {
+      box.innerHTML = `
+        <div class="goal-empty">
+          <p class="goal-empty__title">Цель — это то, зачем вы учитесь</p>
+          <p class="goal-empty__text">Сформулируйте результат, например «сдать сессию без пересдач». Наставник предложит первый шаг, распределит его по неделе и покажет прогресс.</p>
+          <button class="btn btn--primary btn--sm" type="button" id="goalEmptyBtn">Создать первую цель</button>
+        </div>`;
+      return;
+    }
+    const cards = goals.map((goal) => {
+      const parts = goalDescriptionParts(goal.description);
+      const steps = tasks.filter((t) => Number(t.goal_id) === Number(goal.id))
+        .sort((a, b) => (a.status === 'completed' ? 1 : 0) - (b.status === 'completed' ? 1 : 0));
+      const done = steps.filter((t) => t.status === 'completed').length;
+      const total = steps.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const next = steps.find((t) => t.status !== 'completed');
+      const priorityLabel = goal.priority === 3 ? '<span class="badge badge--warn">Высокий приоритет</span>' : goal.priority === 1 ? '<span class="badge">Низкий приоритет</span>' : '';
+      return `<article class="goal-card">
+        <div class="goal-card__head">
+          <div>
+            <h3 class="goal-card__title">${escapeHtml(goal.title)}</h3>
+            <div class="goal-card__meta">
+              ${priorityLabel}
+              ${goal.target_date ? `<span class="badge">до ${escapeHtml(fmtDate(goal.target_date))}</span>` : ''}
+              ${parts.areas ? `<span class="badge badge--soft">${escapeHtml(parts.areas)}</span>` : ''}
+            </div>
+          </div>
+          <button class="goal-item__del" type="button" data-del-goal="${goal.id}" aria-label="Удалить цель" title="Удалить цель">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        ${parts.result ? `<p class="goal-card__result"><span>Результат:</span> ${escapeHtml(parts.result)}</p>` : ''}
+        ${parts.why ? `<p class="goal-card__why">${escapeHtml(parts.why)}</p>` : ''}
+        <div class="goal-progress">
+          <div class="goal-progress__line"><span>${total ? `${done} из ${total} ${plural(total, 'шага', 'шагов', 'шагов')}` : 'Шагов пока нет'}</span><b>${pct}%</b></div>
+          <div class="progress-track"><div class="progress-track__fill" style="width:${pct}%"></div></div>
+        </div>
+        ${next ? `<div class="goal-next">
+          <div><span class="goal-next__label">Следующий шаг</span><div class="goal-next__title">${escapeHtml(next.title)}</div></div>
+          <button class="btn btn--ghost btn--sm" type="button" data-complete-task="${next.id}">Готово</button>
+        </div>` : `<p class="goal-done">${total ? 'Все шаги выполнены — можно ставить следующую цель.' : 'Добавьте первый шаг, чтобы начать.'}</p>`}
+        ${steps.length ? `<div class="goal-steps">${steps.map((t) => taskItemHtml(t, { showGoal: false })).join('')}</div>` : ''}
+        <div class="goal-card__actions"><button class="btn btn--ghost btn--sm" type="button" data-add-step="${goal.id}">+ Шаг к цели</button></div>
+      </article>`;
+    }).join('');
+
+    const free = tasks.filter((t) => !t.goal_id);
+    const freeHtml = free.length ? `<div class="goal-free">
+      <div class="goal-free__head"><h4>Шаги без цели</h4><span>${free.filter((t) => t.status !== 'completed').length} в плане</span></div>
+      <p class="goal-free__hint">Они тоже попадают в «Мою неделю». Привяжите их к цели, если хотите видеть прогресс.</p>
+      <div class="task-list">${free.map((t) => taskItemHtml(t)).join('')}</div>
+    </div>` : '';
+    box.innerHTML = cards + freeHtml;
+  }
+
+  function fillGoalSelect() {
+    const sel = $('#taskGoal');
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">Без цели</option>' + (state.goals || []).map((g) => `<option value="${g.id}">${escapeHtml(g.title)}</option>`).join('');
+    if (prev) sel.value = prev;
+  }
+
+  // -------------------- Пользователи --------------------
+  function knownUsers() {
+    try { return JSON.parse(localStorage.getItem('mentor_known_users') || '[]'); } catch { return []; }
+  }
+  function rememberUser(u) {
+    if (!u || !u.id) return;
+    const list = knownUsers().filter((x) => x.id !== u.id);
+    list.unshift({ id: u.id, display_name: u.display_name, specialty: u.specialty, study_year: u.study_year });
+    localStorage.setItem('mentor_known_users', JSON.stringify(list.slice(0, 8)));
+  }
+  function renderUserList() {
+    const box = $('#userList');
+    if (!box) return;
+    const list = knownUsers();
+    if (!list.length) {
+      box.innerHTML = '<p class="empty-hint">Сохранённых профилей пока нет.</p>';
+      return;
+    }
+    box.innerHTML = list.map((u) => `
+      <button type="button" class="user-list__item" data-pick-user="${u.id}">
+        <span class="avatar avatar--sm">${escapeHtml(initials(u.display_name))}</span>
+        <span style="min-width:0">
+          <div class="user-list__name">${escapeHtml(u.display_name || 'Студент')}</div>
+          <div class="user-list__meta">${escapeHtml([u.specialty, u.study_year ? `${u.study_year} курс` : null].filter(Boolean).join(' · ') || 'Профиль')}</div>
+        </span>
+      </button>`).join('');
+  }
+
+  function openUserModal() {
+    renderUserList();
+    openModal('userModal');
+    setTimeout(() => $('#userNameInput')?.focus(), 80);
+  }
+  function closeUserModal() {
+    closeModal('userModal');
+    if (!state.userId) localStorage.setItem(SKIP_KEY, '1');
+  }
+
+  async function createUser(e) {
+    e?.preventDefault();
+    const name = $('#userNameInput').value.trim();
+    if (!name) return;
+    try {
+      const user = await api('/api/users', {
+        method: 'POST',
+        body: {
+          display_name: name,
+          university: $('#userUniInput').value.trim() || 'УрФУ',
+          specialty: $('#userSpecInput').value.trim() || null,
+          study_year: Number($('#userYearInput').value || 1),
+        },
+      });
+      setUserId(user.id);
+      state.user = user;
+      rememberUser(user);
+      $('#userForm').reset();
+      closeModal('userModal');
+      await refreshPersonal();
+      toast(`Профиль создан: ${user.display_name}`, 'success');
+    } catch (err) {
+      if (!(err instanceof OfflineError)) toast(err.message, 'error');
+    }
+  }
+
+  async function pickUser(id) {
+    setUserId(Number(id));
+    await loadUser();
+    if (state.user) {
+      rememberUser(state.user);
+      closeModal('userModal');
+      await refreshPersonal();
+      toast(`Профиль: ${state.user.display_name}`, 'success');
+    } else {
+      toast('Не удалось загрузить профиль', 'error');
+    }
+  }
+
+  // -------------------- Действия: цели, задачи, расписание --------------------
+  function openGoalModal() {
+    if (!state.userId) { openUserModal(); return; }
+    $('#goalForm').reset();
+    openModal('goalModal');
+    setTimeout(() => $('#goalTitle')?.focus(), 80);
+  }
+  function openTaskModal(goalId = '') {
+    if (!state.userId) { openUserModal(); return; }
+    $('#taskForm').reset();
+    $('#taskMinutes').value = 30;
+    fillGoalSelect();
+    if (goalId) $('#taskGoal').value = String(goalId);
+    openModal('taskModal');
+    setTimeout(() => $('#taskTitle')?.focus(), 80);
+  }
+
+  async function createGoal(e) {
+    e?.preventDefault();
+    if (!state.userId) { openUserModal(); return; }
+    const title = $('#goalTitle').value.trim();
+    if (!title) return;
+    const area = $('#goalArea').value;
+    const why = $('#goalDesc').value.trim();
+    const result = $('#goalResult').value.trim();
+    const firstStep = $('#goalFirstStep').value.trim();
+    const description = [
+      area ? `Сферы: ${area}` : '',
+      why ? `Почему важно: ${why}` : '',
+      result ? `Измеримый результат: ${result}` : '',
+    ].filter(Boolean).join('\n');
+    try {
+      const goal = await api(`/api/users/${state.userId}/goals`, {
+        method: 'POST',
+        body: { title, description, target_date: $('#goalDate').value || null, priority: 2 },
+      });
+      let stepAdded = false;
+      try {
+        await api(`/api/users/${state.userId}/tasks`, {
+          method: 'POST',
+          body: {
+            title: firstStep || `Первый шаг: ${title}`.slice(0, 200),
+            description: 'Маленькое действие на 30 минут, чтобы начать',
+            goal_id: goal?.id || null,
+            planned_minutes: 30,
+            priority: 2,
+            difficulty: 1,
+          },
+        });
+        stepAdded = true;
+      } catch { stepAdded = false; }
+      closeModal('goalModal');
+      $('#goalForm').reset();
+      await Promise.allSettled([loadGoals(), loadTasks(), loadProgress()]);
+      buildWeek({ silent: true, render: false });
+      renderPersonalViews();
+      setProfileTab('goals');
+      toast(stepAdded ? 'Цель добавлена, первый шаг — в плане недели' : 'Цель добавлена', 'success');
+    } catch (err) {
+      if (!(err instanceof OfflineError)) toast(err.message, 'error');
+    }
+  }
+
+  async function deleteGoal(id) {
+    const goal = (state.goals || []).find((g) => Number(g.id) === Number(id));
+    const ok = await confirmDialog('Удалить цель?', `«${goal?.title || 'Цель'}» исчезнет, а её шаги останутся задачами без цели.`);
+    if (!ok) return;
+    try {
+      await api(`/api/goals/${id}`, { method: 'DELETE' });
+      await Promise.allSettled([loadGoals(), loadTasks(), loadProgress()]);
+      buildWeek({ silent: true, render: false });
+      renderPersonalViews();
+      toast('Цель удалена, шаги остались в задачах');
+    } catch (err) {
+      if (!(err instanceof OfflineError)) toast(err.message, 'error');
+    }
+  }
+
+  async function createTask(e) {
+    e?.preventDefault();
+    if (!state.userId) { openUserModal(); return; }
+    const title = $('#taskTitle').value.trim();
+    if (!title) return;
+    const goalVal = $('#taskGoal').value;
+    const goal = goalVal ? (state.goals || []).find((g) => Number(g.id) === Number(goalVal)) : null;
+    try {
+      await api(`/api/users/${state.userId}/tasks`, {
+        method: 'POST',
+        body: {
+          title,
+          goal_id: goalVal ? Number(goalVal) : null,
+          due_date: $('#taskDue').value || null,
+          planned_minutes: Number($('#taskMinutes').value || 30),
+          difficulty: Number($('#taskDifficulty').value || 1),
+          priority: 2,
+        },
+      });
+      closeModal('taskModal');
+      $('#taskForm').reset();
+      $('#taskMinutes').value = 30;
+      await loadTasks();
+      buildWeek({ silent: true, render: false });
+      renderPersonalViews();
+      toast(goal ? `Шаг добавлен к цели «${goal.title}»` : 'Задача добавлена', 'success');
+    } catch (err) {
+      if (!(err instanceof OfflineError)) toast(err.message, 'error');
+    }
+  }
+
+  async function completeTask(id) {
+    if (!state.userId) return;
+    try {
+      const res = await api(`/api/tasks/${id}/complete`, { method: 'POST' });
+      await Promise.allSettled([loadTasks(), loadProgress()]);
+      buildWeek({ silent: true, render: false });
+      renderPersonalViews();
+      if (res?.xp_earned) toast(`+${res.xp_earned} XP за задачу`, 'success');
+      if (res?.new_achievements?.length) toast(`Достижение: ${res.new_achievements.join(', ')}`, 'success', 4200);
+    } catch (err) {
+      if (!(err instanceof OfflineError)) toast(err.message, 'error');
+    }
+  }
+
+  function addBusyBlock(e) {
+    e?.preventDefault();
+    if (!state.userId) { openUserModal(); return; }
+    const title = $('#busyTitle').value.trim();
+    if (!title) return;
+    const settings = getPlanSettings();
+    settings.blocks.push({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      day: Number($('#busyDay').value),
+      start: $('#busyStart').value || '18:00',
+      end: $('#busyEnd').value || '19:30',
+      title,
+    });
+    savePlanSettings(settings);
+    $('#busyTitle').value = '';
+    renderBusyList(); renderPlanSettings();
+    buildWeek({ silent: true, render: false });
+    renderWeek(); renderHome();
+    toast('Блок добавлен в расписание', 'success');
+  }
+
+  function deleteBusyBlock(id) {
+    const settings = getPlanSettings();
+    settings.blocks = settings.blocks.filter((b) => b.id !== id);
+    savePlanSettings(settings);
+    renderBusyList(); renderPlanSettings();
+    buildWeek({ silent: true, render: false });
+    renderWeek(); renderHome();
+  }
+
+  async function createSchedule(e) {
+    e?.preventDefault();
+    if (!state.userId) { openUserModal(); return; }
+    if (!$('#schSubject').value.trim()) return;
+    try {
+      await api(`/api/users/${state.userId}/schedule`, {
+        method: 'POST',
+        body: {
+          subject: $('#schSubject').value.trim(),
+          lesson_type: $('#schType').value,
+          weekday: Number($('#schWeekday').value),
+          start_time: $('#schStart').value,
+          end_time: $('#schEnd').value,
+          room: $('#schRoom').value.trim() || null,
+          teacher: $('#schTeacher').value.trim() || null,
+        },
+      });
+      $('#schSubject').value = '';
+      $('#schRoom').value = '';
+      $('#schTeacher').value = '';
+      await loadSchedule();
+      buildWeek({ silent: true, render: false });
+      renderWeek(); renderPlanSettings();
+      toast('Занятие добавлено', 'success');
+    } catch (err) {
+      if (!(err instanceof OfflineError)) toast(err.message, 'error');
+    }
+  }
+
+  async function deleteScheduleItem(id) {
+    try {
+      await api(`/api/users/${state.userId}/schedule/${id}`, { method: 'DELETE' });
+      await loadSchedule();
+      buildWeek({ silent: true, render: false });
+      renderWeek(); renderPlanSettings();
+      toast('Занятие удалено');
+    } catch (err) {
+      if (!(err instanceof OfflineError)) toast(err.message, 'error');
+    }
+  }
+
+  async function importIcs(file) {
+    if (!state.userId) { openUserModal(); return; }
+    if (!file) return;
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      const res = await api(`/api/users/${state.userId}/schedule/import`, { method: 'POST', body: form });
+      await loadSchedule();
+      buildWeek({ silent: true, render: false });
+      renderWeek(); renderPlanSettings();
+      toast(res?.message || `Импортировано: ${res?.imported ?? 0}, обновлено: ${res?.updated ?? 0}`, 'success', 4500);
+    } catch (err) {
+      if (!(err instanceof OfflineError)) toast(err.message, 'error', 5000);
+    }
+  }
+
+  // -------------------- Подтверждение --------------------
+  function confirmDialog(title, text) {
+    return new Promise((resolve) => {
+      $('#confirmTitle').textContent = title;
+      $('#confirmText').textContent = text || '';
+      openModal('confirmModal');
+      state.confirm = resolve;
+    });
+  }
+  function closeConfirm(result) {
+    closeModal('confirmModal');
+    if (state.confirm) { state.confirm(result); state.confirm = null; }
+  }
+
+  // -------------------- Документы: загрузка / демо / сброс --------------------
   async function handleFiles(fileList) {
     const files = Array.from(fileList || []);
     if (!files.length) return;
     const queue = $('#uploadQueue');
-
     for (const file of files) {
       const item = document.createElement('div');
       item.className = 'upload-item';
-      item.innerHTML = `<span class="upload-item__name">${escapeHtml(file.name)}</span><span class="upload-item__status">загрузка…</span>`;
+      item.innerHTML = `<span>${escapeHtml(file.name)}</span><span class="upload-item__status">загрузка…</span>`;
       queue.appendChild(item);
       const status = item.querySelector('.upload-item__status');
-
       try {
         const form = new FormData();
         form.append('files', file);
         const res = await api('/api/ingest', { method: 'POST', body: form });
         status.textContent = 'готово';
-        status.style.color = '#2F8F73';
         const report = res?.report || res;
         if (report?.errors?.length) toast(`${file.name}: ${report.errors[0]}`, 'warn', 4500);
       } catch (e) {
         status.textContent = 'ошибка';
-        status.style.color = '#D96666';
         if (!(e instanceof OfflineError)) toast(`${file.name}: ${e.message}`, 'error', 5000);
       }
     }
-
     await refreshKnowledge();
     await loadHealth();
+    renderHome();
   }
 
   async function loadDemo() {
     const btn = $('#kbDemoBtn');
+    if (!btn) return;
     btn.disabled = true;
     btn.textContent = 'Загрузка…';
     try {
@@ -1276,1248 +2036,119 @@
     }
   }
 
-  // -------------------- Personal: loaders --------------------
-  function setUserId(id) {
-    state.userId = id || null;
-    if (id) {
-      localStorage.setItem('mentor_user_id', String(id));
-      localStorage.removeItem(SKIP_KEY);
-    } else {
-      localStorage.removeItem('mentor_user_id');
-    }
-  }
-
-  async function loadUser() {
-    if (!state.userId) {
-      state.user = null;
-      renderUser();
-      return null;
-    }
-    try {
-      state.user = await api(`/api/users/${state.userId}`);
-      renderUser();
-      return state.user;
-    } catch (e) {
-      if (e.status === 404) {
-        state.user = null;
-        setUserId(null);
-        renderUser();
-      }
-      return null;
-    }
-  }
-
-  async function loadGoals() {
-    if (!state.userId) {
-      state.goals = [];
-      renderGoals();
-      return [];
-    }
-    try {
-      const d = await api(`/api/users/${state.userId}/goals`);
-      state.goals = d?.items || [];
-      renderGoals();
-      fillGoalSelect();
-      return state.goals;
-    } catch {
-      state.goals = [];
-      renderGoals();
-      return [];
-    }
-  }
-
-  async function loadTasks() {
-    if (!state.userId) {
-      state.tasks = [];
-      renderTasks();
-      return [];
-    }
-    try {
-      const d = await api(`/api/users/${state.userId}/tasks`);
-      state.tasks = d?.items || [];
-      renderTasks();
-      return state.tasks;
-    } catch {
-      state.tasks = [];
-      renderTasks();
-      return [];
-    }
-  }
-
-  async function loadSchedule() {
-    if (!state.userId) {
-      state.schedule = [];
-      renderWeek();
-      return [];
-    }
-    try {
-      const d = await api(`/api/users/${state.userId}/schedule`);
-      state.schedule = d?.items || [];
-      renderWeek();
-      return state.schedule;
-    } catch {
-      state.schedule = [];
-      renderWeek();
-      return [];
-    }
-  }
-
-  async function loadProgress() {
-    if (!state.userId) {
-      state.progress = null;
-      renderProgress();
-      return null;
-    }
-    try {
-      state.progress = await api(`/api/users/${state.userId}/progress`);
-      renderProgress();
-      return state.progress;
-    } catch {
-      state.progress = null;
-      renderProgress();
-      return null;
-    }
-  }
-
-  async function refreshPersonal() {
-    await loadUser();
-    updateStreak();
-    if (state.userId) {
-      await Promise.allSettled([loadGoals(), loadTasks(), loadSchedule(), loadProgress()]);
-    } else {
-      renderGoals();
-      renderTasks();
-      renderWeek();
-      renderProgress();
-    }
-    renderPersonalViews();
-  }
-
-  // -------------------- Personal: render --------------------
-  function renderUser() {
-    const name = state.user?.display_name || 'Гость';
-    const sub = state.user
-      ? [state.user.specialty, state.user.study_year ? `${state.user.study_year} курс` : null].filter(Boolean).join(' · ') || 'Профиль активен'
-      : 'Профиль и прогресс';
-
-    $('#userName').textContent = name;
-    $('#userSub').textContent = sub;
-    $('#userAvatar').textContent = initials(name);
-
-    $('#profileName').textContent = name;
-    $('#profileMeta').textContent = state.user
-      ? [state.user.university, state.user.specialty, state.user.study_year ? `${state.user.study_year} курс` : null].filter(Boolean).join(' · ')
-      : 'Создайте профиль, чтобы наставник учитывал ваши цели и прогресс';
-    $('#profileAvatar').textContent = initials(name);
-  }
-
-  function renderProgress() {
-    const p = state.progress;
-    const xp = p?.xp ?? state.user?.xp ?? 0;
-    const level = p?.level ?? (Math.floor(xp / 100) + 1);
-    const inLevel = p?.xp_in_level ?? (xp % 100);
-
-    $('#levelNum').textContent = level;
-    $('#xpNum').textContent = xp;
-    $('#xpBar').style.width = `${Math.min(100, Math.max(0, inLevel))}%`;
-    $('#xpHint').textContent = `${inLevel} / 100 до следующего уровня`;
-
-    $('#pStatDone').textContent = p?.completed_tasks ?? 0;
-    $('#pStatTotal').textContent = p?.total_tasks ?? 0;
-    $('#pStatRate').textContent = `${p?.completion_rate ?? 0}%`;
-
-    const achievements = p?.achievements || [];
-    const box = $('#achievementsList');
-    box.innerHTML = achievements.map((a) => `
-      <span class="achievement" title="${escapeHtml(a.description || '')}">★ ${escapeHtml(a.title || a.code)}</span>
-    `).join('');
-
-    const streakEl = $('#pStatStreak');
-    if (streakEl) streakEl.textContent = state.streak || 0;
-    renderProfileBadges();
-  }
-
-  // -------------------- Personal: streak, week, focus --------------------
-  function updateStreak() {
-    if (!state.userId) {
-      state.streak = 0;
-      return;
-    }
-    const today = localDate();
-    const last = loadStore('last_visit', null);
-    let streak = Number(loadStore('streak', 0)) || 0;
-    if (last === today) {
-      state.streak = streak || 1;
-      return;
-    }
-    const yesterday = localDate(addDays(new Date(), -1));
-    streak = last === yesterday ? streak + 1 : 1;
-    saveStore('last_visit', today);
-    saveStore('streak', streak);
-    state.streak = streak;
-  }
-
-  function getPlanSettings() {
-    const saved = loadStore('plan', {});
-    const blocks = Array.isArray(saved?.blocks)
-      ? saved.blocks
-        .filter((block) => block && block.title)
-        .map((block) => ({
-          id: String(block.id || `${block.day}-${block.start}-${block.title}`),
-          day: Math.min(6, Math.max(0, Number(block.day) || 0)),
-          start: String(block.start || '18:00'),
-          end: String(block.end || '19:30'),
-          title: String(block.title),
-        }))
-      : [];
-    return {
-      hours: Number(saved?.hours) > 0 ? Number(saved.hours) : 2,
-      rest: Array.isArray(saved?.rest) ? saved.rest.map(Number) : [5, 6],
-      blocks,
-    };
-  }
-
-  function savePlanSettings(settings) {
-    saveStore('plan', settings);
-  }
-
-  function renderPlanSettings() {
-    const settings = getPlanSettings();
-    const hours = $('#planHours');
-    if (hours) hours.value = settings.hours;
-
-    const restBox = $('#planRestDays');
-    if (restBox) {
-      restBox.innerHTML = WEEKDAYS_SHORT.map((name, i) => `
-        <button type="button" class="filter-chip ${settings.rest.includes(i) ? 'is-active' : ''}" data-plan-rest="${i}">${name}</button>
-      `).join('');
-    }
-
-    renderBusyList();
-  }
-
-  function renderBusyList() {
-    const box = $('#busyList');
-    if (!box) return;
-    const blocks = getPlanSettings().blocks || [];
-    box.innerHTML = blocks.length
-      ? blocks
-        .slice()
-        .sort((a, b) => (a.day - b.day) || a.start.localeCompare(b.start))
-        .map((block) => `
-          <span class="busy-chip">
-            <span class="busy-chip__when">${escapeHtml(WEEKDAYS_SHORT[block.day] || '')} · ${escapeHtml(block.start)}–${escapeHtml(block.end)}</span>
-            <span class="busy-chip__title">${escapeHtml(block.title)}</span>
-            <button type="button" class="busy-chip__del" data-del-busy="${escapeHtml(block.id)}" aria-label="Удалить блок">×</button>
-          </span>
-        `).join('')
-      : '<span class="busy-empty">Пока ничего не добавлено — дни свободны для учёбы.</span>';
-  }
-
-  function scheduleForDay(day, dateStr) {
-    return (state.schedule || [])
-      .filter((item) => {
-        if (item.event_date) return String(item.event_date).slice(0, 10) === dateStr;
-        return Number(item.weekday) === day;
-      })
-      .sort((a, b) => String(a.start_time || '').localeCompare(String(b.start_time || '')));
-  }
-
-  function timeToMinutes(value) {
-    const match = String(value || '').match(/^(\d{1,2}):(\d{2})/);
-    return match ? Number(match[1]) * 60 + Number(match[2]) : 0;
-  }
-
-  function itemMinutes(start, end) {
-    return Math.max(0, timeToMinutes(end) - timeToMinutes(start));
-  }
-
-  function dayOccupiedMinutes(day, dateStr, settings = getPlanSettings()) {
-    const lessons = scheduleForDay(day, dateStr)
-      .reduce((sum, item) => sum + itemMinutes(item.start_time, item.end_time), 0);
-    const busy = (settings.blocks || [])
-      .filter((block) => Number(block.day) === day)
-      .reduce((sum, block) => sum + itemMinutes(block.start, block.end), 0);
-    return lessons + busy;
-  }
-
-  function dayCapacity(day, dateStr, settings = getPlanSettings()) {
-    // «Часов в день» — это нагрузка на самостоятельные задачи.
-    // Занятия и блоки «вне учёбы» показываются в расписании дня отдельно.
-    return Math.max(30, Math.round(Number(settings.hours || 2) * 60));
-  }
-
-  function readWeek() {
-    const week = loadStore('week', null);
-    if (!week || week.weekStart !== localDate(startOfWeek(new Date()))) return null;
-    return week;
-  }
-
-  function buildWeek(opts = {}) {
-    if (!state.userId) {
-      state.week = null;
-      if (opts.render !== false) renderWeek();
-      return;
-    }
-
-    const settings = getPlanSettings();
-    const active = (state.tasks || []).filter((t) => t.status !== 'completed');
-    const weekStartDate = startOfWeek(new Date());
-    const weekStart = localDate(weekStartDate);
-    const capacities = {};
-    WEEKDAYS_SHORT.forEach((_, day) => {
-      capacities[day] = dayCapacity(day, localDate(addDays(weekStartDate, day)), settings);
-    });
-
-    if (!active.length) {
-      state.week = { weekStart, capacities, assignments: {}, unassigned: [] };
-      saveStore('week', state.week);
-      if (opts.render !== false) renderWeek();
-      if (!opts.silent) toast('Активных задач нет — добавьте маленький шаг', 'info');
-      return;
-    }
-
-    const workDays = WEEKDAYS_SHORT.map((_, i) => i).filter((day) => !settings.rest.includes(day));
-    if (!workDays.length) {
-      toast('Оставьте хотя бы один рабочий день', 'warn');
-      renderWeek();
-      return;
-    }
-
-    const sorted = [...active].sort((a, b) => {
-      const byPriority = (Number(b.priority) || 2) - (Number(a.priority) || 2);
-      if (byPriority) return byPriority;
-      return (Number(b.difficulty) || 1) - (Number(a.difficulty) || 1);
-    });
-
-    const assignments = {};
-    let index = 0;
-    for (const day of workDays) {
-      let remaining = capacities[day];
-      while (index < sorted.length) {
-        const task = sorted[index];
-        const minutes = Number(task.planned_minutes) || 30;
-        if (minutes <= remaining || remaining === capacities[day]) {
-          assignments[task.id] = day;
-          remaining -= minutes;
-          index += 1;
-        } else {
-          break;
-        }
-      }
-    }
-
-    state.week = {
-      weekStart,
-      capacities,
-      assignments,
-      unassigned: sorted.slice(index).map((task) => task.id),
-    };
-    saveStore('week', state.week);
-    if (opts.render !== false) renderWeek();
-
-    if (!opts.silent) {
-      const n = Object.keys(assignments).length;
-      toast(`Неделя собрана: ${n} ${tasksWord(n)} по дням`, 'success');
-    }
-  }
-
-  function renderWeek() {
-    const board = $('#weekBoard');
-    if (!board) return;
-
-    renderBusyList();
-
-    if (!state.userId) {
-      board.innerHTML = '<div class="week-empty">Войдите в профиль — и задачи распределятся по дням.</div>';
-      const note = $('#weekNote');
-      if (note) note.textContent = '';
-      return;
-    }
-
-    const settings = getPlanSettings();
-    const week = state.week || readWeek();
-    const assignments = week?.assignments || {};
-    const byId = new Map((state.tasks || []).map((task) => [Number(task.id), task]));
-    const weekStartDate = startOfWeek(new Date());
-
-    board.innerHTML = WEEKDAYS_SHORT.map((name, day) => {
-      const isRest = settings.rest.includes(day);
-      const date = addDays(weekStartDate, day);
-      const dateStr = localDate(date);
-      const dateLabel = date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
-      const lessons = scheduleForDay(day, dateStr);
-      const busy = (settings.blocks || [])
-        .filter((block) => Number(block.day) === day)
-        .sort((a, b) => a.start.localeCompare(b.start));
-      const dayTasks = Object.entries(assignments)
-        .filter(([, value]) => Number(value) === day)
-        .map(([id]) => byId.get(Number(id)))
-        .filter(Boolean);
-      const load = dayTasks.reduce((sum, task) => sum + (Number(task.planned_minutes) || 30), 0);
-      const capacity = dayCapacity(day, dateStr, settings);
-
-      const timeline = [
-        ...lessons.map((item) => ({ kind: 'lesson', start: item.start_time || '', end: item.end_time || '', item })),
-        ...busy.map((block) => ({ kind: 'busy', start: block.start || '', end: block.end || '', item: block })),
-      ].sort((a, b) => (timeToMinutes(a.start) - timeToMinutes(b.start)) || (timeToMinutes(a.end) - timeToMinutes(b.end)));
-
-      const timelineHtml = timeline.map((entry) => {
-        if (entry.kind === 'lesson') {
-          const item = entry.item;
-          return `
-            <div class="week-lesson">
-              <div class="week-lesson__top">
-                <span class="week-lesson__time">${escapeHtml(item.start_time || '')}–${escapeHtml(item.end_time || '')}</span>
-                <button type="button" class="week-item__del" data-del-schedule="${item.id}" aria-label="Удалить занятие" title="Удалить занятие">×</button>
-              </div>
-              <div class="week-lesson__title">${escapeHtml(item.subject || 'Занятие')}</div>
-              <div class="week-lesson__meta">${escapeHtml(item.lesson_type || 'Занятие')}${item.room ? ` · ауд. ${escapeHtml(item.room)}` : ''}</div>
-            </div>
-          `;
-        }
-        const block = entry.item;
-        return `
-          <div class="week-busy-item">
-            <div class="week-busy-item__top">
-              <span class="week-busy-item__time">${escapeHtml(block.start)}–${escapeHtml(block.end)}</span>
-              <button type="button" class="week-item__del" data-del-busy="${escapeHtml(block.id)}" aria-label="Удалить блок" title="Удалить блок">×</button>
-            </div>
-            <div class="week-busy-item__title">${escapeHtml(block.title)}</div>
-          </div>
-        `;
-      }).join('');
-
-      const hasAny = timeline.length || dayTasks.length;
-
-      const tasksHtml = dayTasks.map((task) => {
-        const done = task.status === 'completed';
-        return `
-          <div class="week-task ${done ? 'is-done' : ''}">
-            <div class="week-task__title">${escapeHtml(task.title)}</div>
-            <div class="week-task__meta">
-              <span>${Number(task.planned_minutes) || 30} мин</span>
-              ${done
-                ? '<span class="week-task__done">выполнено</span>'
-                : `<button class="week-task__done" type="button" data-complete-task="${task.id}">готово</button>`}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      return `
-        <div class="week-day ${isRest ? 'is-rest' : ''}">
-          <div class="week-day__head">
-            <span>${name} <span class="week-day__date">${dateLabel}</span>${isRest ? ' · отдых' : ''}</span>
-            <span class="week-day__load">${isRest ? '—' : `${load}/${capacity} мин`}</span>
-          </div>
-          <div class="week-day__body">
-            ${timeline.length ? `<div class="week-day__label">Расписание</div>${timelineHtml}` : ''}
-            ${dayTasks.length ? `<div class="week-day__label">Задачи</div>${tasksHtml}` : ''}
-            ${!hasAny ? '<div class="week-day__empty">свободно</div>' : ''}
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    const unassigned = (week?.unassigned || [])
-      .map((id) => byId.get(Number(id)))
-      .filter(Boolean);
-
-    const notes = [];
-    if (unassigned.length) {
-      notes.push(`Не поместилось: ${unassigned.map((task) => task.title).join(', ')}. Увеличьте часы или сократите задачи.`);
-    } else if (!(state.tasks || []).some((task) => task.status !== 'completed')) {
-      notes.push('Активных задач нет. Добавьте маленький шаг ниже.');
-    } else if (!week) {
-      notes.push('Нажмите «Собрать неделю», чтобы распределить задачи по дням.');
-    }
-    if ((state.schedule || []).length || (settings.blocks || []).length) {
-      notes.push('Занятия и дела «вне учёбы» показаны в расписании дней по времени.');
-    } else {
-      notes.push('Импортируйте .ics или добавьте занятие — пары и дела «вне учёбы» появятся в расписании дней.');
-    }
-    const note = $('#weekNote');
-    if (note) note.textContent = notes.join(' ');
-  }
-
-  function renderDashboard() {
-    const title = $('#focusTitle');
-    const streakEl = $('#focusStreak');
-    const grid = $('#focusGrid');
-    if (!title || !grid) return;
-
-    if (!state.userId || !state.user) {
-      title.textContent = 'Начните с профиля';
-      if (streakEl) streakEl.textContent = '';
-      grid.innerHTML = `
-        <div class="focus-empty">
-          <p class="focus-empty__title">Цели, задачи и прогресс живут в профиле</p>
-          <p class="focus-empty__text">Создайте профиль или выберите существующий — наставник покажет следующий шаг, цель и серию дней.</p>
-          <button class="btn btn--primary btn--sm" type="button" data-focus-profile>Создать или выбрать профиль</button>
-        </div>`;
-      return;
-    }
-
-    const p = state.progress || {};
-    title.textContent = `Привет, ${state.user.display_name || 'студент'}. Вот фокус на сегодня.`;
-    if (streakEl) {
-      streakEl.textContent = `${state.streak} ${daysWord(state.streak)} подряд`;
-      streakEl.title = p?.xp ? `${p.xp} XP` : '';
-    }
-
-    const active = (state.tasks || [])
-      .filter((t) => t.status !== 'completed')
-      .sort((a, b) => {
-        const ap = Number(a.priority) || 2;
-        const bp = Number(b.priority) || 2;
-        if (bp !== ap) return bp - ap;
-        return String(a.due_date || '9999').localeCompare(String(b.due_date || '9999'));
-      });
-    const next = active[0];
-
-    const taskHtml = next
-      ? `<div class="focus-block__main">${escapeHtml(next.title)}</div>
-         <div class="focus-block__meta">${Number(next.planned_minutes) || 30} мин${next.due_date ? ` · до ${escapeHtml(fmtDateShort(next.due_date))}` : ''}</div>
-         <div class="focus-actions">
-           <button class="btn btn--primary btn--sm" type="button" data-complete-task="${next.id}">Готово</button>
-           <button class="btn btn--ghost btn--sm" type="button" data-route="profile" data-profile-tab="tasks">Все задачи</button>
-         </div>`
-      : `<div class="focus-block__main">${(state.tasks || []).length ? 'Все задачи закрыты.' : 'Задач пока нет.'}</div>
-         <div class="focus-block__meta">Маленький шаг на 15–30 минут проще начать.</div>
-         <div class="focus-actions">
-           <button class="btn btn--ghost btn--sm" type="button" data-route="profile" data-profile-tab="tasks">Добавить задачу</button>
-         </div>`;
-
-    const goal = [...(state.goals || [])].sort((a, b) => (Number(b.priority) || 2) - (Number(a.priority) || 2))[0];
-    const goalHtml = goal
-      ? `<div class="focus-block__main">${escapeHtml(goal.title)}</div>
-         <div class="focus-block__meta">${goal.target_date ? `до ${escapeHtml(fmtDate(goal.target_date))}` : 'без срока'} · ${goal.priority === 3 ? 'высокий приоритет' : goal.priority === 1 ? 'низкий приоритет' : 'средний приоритет'}</div>
-         <div class="focus-actions">
-           <button class="btn btn--ghost btn--sm" type="button" data-route="profile" data-profile-tab="goals">Все цели</button>
-         </div>`
-      : `<div class="focus-block__main">Цель пока не выбрана</div>
-         <div class="focus-block__meta">Сформулируйте цель на 6–12 месяцев — и наставник добавит первый шаг.</div>
-         <div class="focus-actions">
-           <button class="btn btn--ghost btn--sm" type="button" data-route="profile" data-profile-tab="goals">Поставить цель</button>
-         </div>`;
-
-    const challenge = CHALLENGES[dayOfYear() % CHALLENGES.length];
-    const done = loadStore('challenge_done', null) === localDate();
-    const challengeHtml = `
-      <div class="focus-block__main focus-block__main--sm">${escapeHtml(challenge)}</div>
-      <div class="focus-actions">
-        <button class="btn ${done ? 'btn--ghost' : 'btn--primary'} btn--sm" type="button" data-challenge-btn ${done ? 'disabled' : ''}>
-          ${done ? 'Выполнено сегодня' : 'Отметить выполненным'}
-        </button>
-      </div>`;
-
-    grid.innerHTML = `
-      <div class="focus-block">
-        <p class="focus-block__label">Следующий шаг</p>
-        ${taskHtml}
-      </div>
-      <div class="focus-block">
-        <p class="focus-block__label">Цель</p>
-        ${goalHtml}
-      </div>
-      <div class="focus-block">
-        <p class="focus-block__label">Челлендж дня</p>
-        ${challengeHtml}
-      </div>`;
-  }
-
-  function renderProfileBadges() {
-    const box = $('#profileBadges');
-    if (!box) return;
-    if (!state.userId) {
-      box.innerHTML = '';
-      return;
-    }
-    const p = state.progress || {};
-    const xp = Number(p.xp) || 0;
-    const level = Number(p.level) || 1;
-    const completed = Number(p.completed_tasks) || 0;
-    const history = getQuizHistory();
-    const weak = computeWeakTopics(history);
-
-    const badges = [
-      { title: 'Цель поставлена', ok: (state.goals || []).length > 0 },
-      { title: 'Первый шаг', ok: completed >= 1 },
-      { title: '10 задач', ok: completed >= 10 },
-      { title: '100 XP', ok: xp >= 100 },
-      { title: 'Уровень 3', ok: level >= 3 },
-      { title: 'Серия 7 дней', ok: (state.streak || 0) >= 7 },
-      { title: '5 проверочных', ok: history.length >= 5 },
-      { title: 'Слабые темы найдены', ok: weak.length > 0 },
-    ];
-
-    box.innerHTML = [
-      '<span class="personal-badges__label">Личные вехи</span>',
-      ...badges.map((badge) => (
-        `<span class="personal-badge ${badge.ok ? 'is-on' : ''}">${badge.ok ? '✓' : '○'} ${escapeHtml(badge.title)}</span>`
-      )),
-    ].join('');
-  }
-
-  function goalAreasHtml() {
-    return LIFE_AREAS.map((area) => (
-      `<button type="button" class="filter-chip" data-goal-area="${escapeHtml(area)}">${escapeHtml(area)}</button>`
-    )).join('');
-  }
-
-  function renderGoalAreas() {
-    const box = $('#goalAreas');
-    if (box) box.innerHTML = goalAreasHtml();
-  }
-
-  function studyState() {
-    const today = localDate();
-    const saved = loadStore('study', null);
-    if (!saved || saved.date !== today) return { date: today, items: {} };
-    return { date: today, items: saved.items || {} };
-  }
-
-  function renderSkills() {
-    const grid = $('#skillsGrid');
-    if (!grid) return;
-    const saved = studyState();
-    grid.innerHTML = STUDY_BLOCKS.map((block) => `
-      <div class="skill-card">
-        <div class="skill-card__ico" aria-hidden="true">${block.ico}</div>
-        <h4 class="skill-card__title">${escapeHtml(block.title)}</h4>
-        <p class="skill-card__sub">${escapeHtml(block.sub)}</p>
-        <div class="skill-checks">
-          ${block.items.map((item, i) => {
-            const id = `${block.id}-${i}`;
-            const done = !!saved.items[id];
-            return `
-              <label class="skill-check ${done ? 'is-done' : ''}">
-                <input type="checkbox" data-skill-id="${id}" ${done ? 'checked' : ''}>
-                <span>${escapeHtml(item)}</span>
-              </label>
-            `;
-          }).join('')}
-        </div>
-      </div>
-    `).join('');
-
-    const tipBox = $('#studyTip');
-    if (tipBox) {
-      const tip = STUDY_TIPS[dayOfYear() % STUDY_TIPS.length];
-      const parts = tip.split(':');
-      tipBox.innerHTML = `<b>${escapeHtml(parts[0])}:</b> ${escapeHtml(parts.slice(1).join(':').trim())}`;
-    }
-  }
-
-  function toggleSkill(id, checked) {
-    const saved = studyState();
-    if (checked) saved.items[id] = true;
-    else delete saved.items[id];
-    saveStore('study', saved);
-    renderSkills();
-  }
-
-  function renderStudyExtras() {
-    renderPlanSettings();
-    state.week = readWeek();
-    if (!state.week && (state.tasks || []).some((t) => t.status !== 'completed')) {
-      buildWeek({ silent: true, render: false });
-    }
-    renderWeek();
-    renderSkills();
-    renderQuizStats();
-  }
-
-  function renderPersonalViews() {
-    updateStreak();
-    renderPlanSettings();
-    state.week = readWeek();
-    if (!state.week && (state.tasks || []).some((t) => t.status !== 'completed')) {
-      buildWeek({ silent: true, render: false });
-    }
-    renderDashboard();
-    renderGoals();
-    renderTasks();
-    renderWeek();
-    renderSkills();
-    renderQuizStats();
-    renderProgress();
-  }
-
-  function goalDescriptionParts(description) {
-    const parts = { areas: '', why: '', result: '' };
-    for (const raw of String(description || '').split('\n')) {
-      const line = raw.trim();
-      if (!line) continue;
-      if (/^Сферы:/i.test(line)) parts.areas = line.replace(/^Сферы:\s*/i, '');
-      else if (/^Почему важно:/i.test(line)) parts.why = line.replace(/^Почему важно:\s*/i, '');
-      else if (/^Измеримый результат:/i.test(line)) parts.result = line.replace(/^Измеримый результат:\s*/i, '');
-      else if (!parts.why) parts.why = line;
-    }
-    return parts;
-  }
-
-  function renderGoals() {
-    const box = $('#goalsList');
-    if (!box) return;
-    if (!state.userId) {
-      box.innerHTML = '<div class="empty-hint">Войдите в профиль, чтобы добавлять цели.</div>';
-      return;
-    }
-    const goals = state.goals || [];
-    const tasks = state.tasks || [];
-    if (!goals.length) {
-      box.innerHTML = `
-        <div class="goal-empty">
-          <p class="goal-empty__title">Цель — это то, зачем вы учитесь</p>
-          <p class="goal-empty__text">Сформулируйте результат, например «сдать сессию без пересдач». Наставник предложит первый шаг, распределит его по неделе и покажет прогресс.</p>
-          <button class="btn btn--primary btn--sm" type="button" id="goalEmptyBtn">Создать первую цель</button>
-        </div>`;
-      return;
-    }
-
-    const cards = goals.map((goal) => {
-      const pr = { 1: ['Низкий', 'badge'], 2: ['Средний', 'badge badge--soft'], 3: ['Высокий', 'badge badge--warn'] }[goal.priority] || ['Обычный', 'badge'];
-      const parts = goalDescriptionParts(goal.description);
-      const steps = tasks
-        .filter((task) => Number(task.goal_id) === Number(goal.id))
-        .sort((a, b) => (a.status === 'completed' ? 1 : 0) - (b.status === 'completed' ? 1 : 0));
-      const done = steps.filter((task) => task.status === 'completed').length;
-      const total = steps.length;
-      const pct = total ? Math.round((done / total) * 100) : 0;
-      const next = steps.find((task) => task.status !== 'completed');
-
-      return `<article class="goal-card">
-        <div class="goal-card__head">
-          <div class="goal-card__titles">
-            <h4 class="goal-card__title">${escapeHtml(goal.title)}</h4>
-            <div class="goal-card__meta">
-              <span class="${pr[1]}">${pr[0]} приоритет</span>
-              ${goal.target_date ? `<span class="badge">до ${escapeHtml(fmtDate(goal.target_date))}</span>` : ''}
-              ${parts.areas ? `<span class="badge badge--soft">${escapeHtml(parts.areas)}</span>` : ''}
-            </div>
-          </div>
-          <button class="goal-item__del" data-del-goal="${goal.id}" aria-label="Удалить цель" title="Удалить цель">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-        ${parts.result ? `<p class="goal-card__result"><span>Результат:</span> ${escapeHtml(parts.result)}</p>` : ''}
-        ${parts.why ? `<p class="goal-card__why">${escapeHtml(parts.why)}</p>` : ''}
-        <div class="goal-progress">
-          <div class="goal-progress__line">
-            <span>${total ? `${done} из ${total} ${plural(total, 'шаг', 'шага', 'шагов')}` : 'Шагов пока нет'}</span>
-            <b>${pct}%</b>
-          </div>
-          <div class="progress-track"><div class="progress-track__fill" style="width:${pct}%"></div></div>
-        </div>
-        ${next ? `<div class="goal-next">
-          <div>
-            <span class="goal-next__label">Следующий шаг</span>
-            <div class="goal-next__title">${escapeHtml(next.title)}</div>
-          </div>
-          <button class="btn btn--ghost btn--sm" type="button" data-complete-task="${next.id}">Готово</button>
-        </div>` : `<p class="goal-done">${total ? 'Все шаги выполнены — можно ставить следующую цель.' : 'Добавьте первый шаг, чтобы начать.'}</p>`}
-        ${steps.length ? `<div class="goal-steps">${steps.map((task) => taskItemHtml(task, { showGoal: false })).join('')}</div>` : ''}
-        <div class="goal-card__actions">
-          <button class="btn btn--ghost btn--sm" type="button" data-add-step="${goal.id}">+ Шаг к цели</button>
-        </div>
-      </article>`;
-    }).join('');
-
-    const free = tasks.filter((task) => !task.goal_id);
-    const freeHtml = free.length ? `<div class="goal-free">
-      <div class="goal-free__head">
-        <h4>Шаги без цели</h4>
-        <span>${free.filter((task) => task.status !== 'completed').length} в плане</span>
-      </div>
-      <p class="goal-free__hint">Это тоже задачи: они попадают в «Мою неделю». Привяжите их к цели, если хотите видеть прогресс.</p>
-      <div class="goal-free__list">${free.map((task) => taskItemHtml(task)).join('')}</div>
-    </div>` : '';
-
-    box.innerHTML = cards + freeHtml;
-  }
-
-  function fillGoalSelect() {
-    const sel = $('#taskGoal');
-    if (!sel) return;
-    const prev = sel.value;
-    sel.innerHTML = '<option value="">Без цели (свободный шаг)</option>' + (state.goals || []).map((g) =>
-      `<option value="${g.id}">${escapeHtml(g.title)}</option>`
-    ).join('');
-    if (prev) sel.value = prev;
-  }
-
-  function taskItemHtml(t, opts = {}) {
-    const done = t.status === 'completed';
-    const xp = (t.difficulty || 1) * 10;
-    const due = t.due_date ? fmtDateShort(t.due_date) : null;
-    const goal = t.goal_id ? (state.goals || []).find((g) => Number(g.id) === Number(t.goal_id)) : null;
-    return `<div class="task-item">
-      <button class="task-item__check ${done ? 'is-done' : ''}" data-complete-task="${t.id}" aria-label="${done ? 'Выполнено' : 'Отметить выполненным'}" ${done ? 'disabled' : ''}>
-        ${done ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg>' : ''}
-      </button>
-      <div class="task-item__body">
-        <div class="task-item__title ${done ? 'is-done' : ''}">${escapeHtml(t.title)}</div>
-        <div class="task-item__meta">
-          ${opts.showGoal !== false && goal ? `<span class="task-item__goal">→ ${escapeHtml(goal.title)}</span>` : ''}
-          ${due ? `<span>${escapeHtml(due)}</span>` : ''}
-          ${t.planned_minutes ? `<span>${t.planned_minutes} мин</span>` : ''}
-        </div>
-      </div>
-      <span class="task-item__xp">+${xp} XP</span>
-    </div>`;
-  }
-
-  function renderTasks() {
-    const box = $('#tasksList');
-    if (!box) return;
-    if (!state.userId) {
-      box.innerHTML = '<div class="empty-hint">Войдите в профиль, чтобы добавлять задачи.</div>';
-      return;
-    }
-    const all = state.tasks || [];
-    let list = all;
-    if (state.taskFilter !== 'all') list = list.filter((t) => t.status === state.taskFilter);
-    list = [...list].sort((a, b) => {
-      const ad = a.status === 'completed' ? 1 : 0;
-      const bd = b.status === 'completed' ? 1 : 0;
-      if (ad !== bd) return ad - bd;
-      return String(a.due_date || '9999').localeCompare(String(b.due_date || '9999'));
-    });
-    if (!list.length) {
-      box.innerHTML = all.length
-        ? '<div class="empty-hint">В этом фильтре задач нет.</div>'
-        : '<div class="empty-hint">Пока нет задач. Добавьте шаг — например, «разобрать одну тему» на 30 минут.</div>';
-      return;
-    }
-    box.innerHTML = list.map(taskItemHtml).join('');
-  }
-
-  // -------------------- Personal: actions --------------------
-  function knownUsers() {
-    try { return JSON.parse(localStorage.getItem('mentor_known_users') || '[]'); } catch { return []; }
-  }
-
-  function rememberUser(u) {
-    if (!u || !u.id) return;
-    const list = knownUsers().filter((x) => x.id !== u.id);
-    list.unshift({ id: u.id, display_name: u.display_name, specialty: u.specialty, study_year: u.study_year });
-    localStorage.setItem('mentor_known_users', JSON.stringify(list.slice(0, 8)));
-  }
-
-  function renderUserList() {
-    const box = $('#userList');
-    const list = knownUsers();
-    if (!list.length) {
-      box.innerHTML = '<div class="empty-hint">Сохранённых профилей пока нет.</div>';
-      return;
-    }
-    box.innerHTML = list.map((u) => `
-      <button type="button" class="user-list__item" data-pick-user="${u.id}">
-        <span class="user-list__avatar">${escapeHtml(initials(u.display_name))}</span>
-        <span style="min-width:0">
-          <div class="user-list__name">${escapeHtml(u.display_name || 'Студент')}</div>
-          <div class="user-list__meta">${escapeHtml([u.specialty, u.study_year ? `${u.study_year} курс` : null].filter(Boolean).join(' · ') || 'Профиль')}</div>
-        </span>
-      </button>
-    `).join('');
-  }
-
-  async function createUser(e) {
-    e?.preventDefault();
-    const name = $('#userNameInput').value.trim();
-    if (!name) return;
-    try {
-      const user = await api('/api/users', {
-        method: 'POST',
-        body: {
-          display_name: name,
-          university: $('#userUniInput').value.trim() || 'УрФУ',
-          specialty: $('#userSpecInput').value.trim() || null,
-          study_year: Number($('#userYearInput').value || 1),
-        },
-      });
-      setUserId(user.id);
-      state.user = user;
-      rememberUser(user);
-      closeUserModal();
-      renderUser();
-      await refreshPersonal();
-      toast(`Профиль создан: ${user.display_name}`, 'success');
-    } catch (err) {
-      if (!(err instanceof OfflineError)) toast(err.message, 'error');
-    }
-  }
-
-  async function pickUser(id) {
-    setUserId(Number(id));
-    await loadUser();
-    if (state.user) {
-      rememberUser(state.user);
-      closeUserModal();
-      await refreshPersonal();
-      toast(`Профиль: ${state.user.display_name}`, 'success');
-    } else {
-      toast('Не удалось загрузить профиль', 'error');
-    }
-  }
-
-  function openUserModal() {
-    renderUserList();
-    $('#userModal').classList.add('is-open');
-    $('#userModal').setAttribute('aria-hidden', 'false');
-  }
-
-  function closeUserModal() {
-    $('#userModal').classList.remove('is-open');
-    $('#userModal').setAttribute('aria-hidden', 'true');
-    // Закрыли окно без выбора/создания профиля — не навязываем его при следующем визите.
-    if (!state.userId) localStorage.setItem(SKIP_KEY, '1');
-  }
-
-  async function createGoal(e) {
-    e?.preventDefault();
-    if (!state.userId) { openUserModal(); return; }
-    const title = $('#goalTitle').value.trim();
-    if (!title) return;
-
-    const areas = $$('#goalAreas .filter-chip.is-active').map((btn) => btn.dataset.goalArea);
-    const why = $('#goalDesc').value.trim();
-    const result = $('#goalResult').value.trim();
-    const description = [
-      areas.length ? `Сферы: ${areas.join(', ')}` : '',
-      why ? `Почему важно: ${why}` : '',
-      result ? `Измеримый результат: ${result}` : '',
-    ].filter(Boolean).join('\n');
-
-    try {
-      const goal = await api(`/api/users/${state.userId}/goals`, {
-        method: 'POST',
-        body: {
-          title,
-          description,
-          target_date: $('#goalDate').value || null,
-          priority: Number($('#goalPriority').value || 2),
-        },
-      });
-
-      let stepAdded = false;
-      try {
-        const firstStep = $('#goalFirstStep').value.trim();
-        await api(`/api/users/${state.userId}/tasks`, {
-          method: 'POST',
-          body: {
-            title: firstStep || `Первый шаг: ${title}`,
-            description: 'Маленькое действие на 30 минут, чтобы начать',
-            goal_id: goal?.id || null,
-            planned_minutes: 30,
-            priority: 3,
-            difficulty: 1,
-          },
-        });
-        stepAdded = true;
-      } catch {
-        stepAdded = false;
-      }
-
-      $('#goalForm').reset();
-      $$('#goalAreas .filter-chip').forEach((btn) => btn.classList.remove('is-active'));
-      $('#goalForm').classList.add('is-hidden');
-      await Promise.allSettled([loadGoals(), loadTasks(), loadProgress()]);
-      buildWeek({ silent: true, render: false });
-      renderPersonalViews();
-      setProfileTab('goals');
-      toast(stepAdded ? 'Цель добавлена, первый шаг — в плане недели' : 'Цель добавлена', 'success');
-    } catch (err) {
-      if (!(err instanceof OfflineError)) toast(err.message, 'error');
-    }
-  }
-
-  async function deleteGoal(id) {
-    const goal = (state.goals || []).find((item) => Number(item.id) === Number(id));
-    const ok = await confirmDialog(
-      'Удалить цель?',
-      `«${goal?.title || 'Цель'}» исчезнет, а её шаги останутся задачами без цели.`
-    );
-    if (!ok) return;
-    try {
-      await api(`/api/goals/${id}`, { method: 'DELETE' });
-      await Promise.allSettled([loadGoals(), loadTasks(), loadProgress()]);
-      buildWeek({ silent: true, render: false });
-      renderPersonalViews();
-      toast('Цель удалена, шаги остались в задачах');
-    } catch (err) {
-      if (!(err instanceof OfflineError)) toast(err.message, 'error');
-    }
-  }
-
-  async function createTask(e) {
-    e?.preventDefault();
-    if (!state.userId) { openUserModal(); return; }
-    const title = $('#taskTitle').value.trim();
-    if (!title) return;
-    const goalVal = $('#taskGoal').value;
-    const goal = goalVal ? (state.goals || []).find((item) => Number(item.id) === Number(goalVal)) : null;
-    try {
-      await api(`/api/users/${state.userId}/tasks`, {
-        method: 'POST',
-        body: {
-          title,
-          goal_id: goalVal ? Number(goalVal) : null,
-          due_date: $('#taskDue').value || null,
-          planned_minutes: Number($('#taskMinutes').value || 30),
-          difficulty: Number($('#taskDifficulty').value || 1),
-          priority: 2,
-        },
-      });
-      $('#taskForm').reset();
-      $('#taskMinutes').value = 30;
-      $('#taskForm').classList.add('is-hidden');
-      await loadTasks();
-      buildWeek({ silent: true, render: false });
-      renderPersonalViews();
-      toast(goal ? `Шаг добавлен к цели «${goal.title}»` : 'Задача добавлена', 'success');
-    } catch (err) {
-      if (!(err instanceof OfflineError)) toast(err.message, 'error');
-    }
-  }
-
-  async function createWeekStep(e) {
-    e?.preventDefault();
-    if (!state.userId) { openUserModal(); return; }
-    const title = $('#weekQuickTitle').value.trim();
-    if (!title) return;
-    try {
-      await api(`/api/users/${state.userId}/tasks`, {
-        method: 'POST',
-        body: {
-          title,
-          description: '',
-          goal_id: null,
-          planned_minutes: Number($('#weekQuickMinutes').value || 30),
-          priority: 2,
-          difficulty: 1,
-        },
-      });
-      $('#weekQuickTitle').value = '';
-      $('#weekQuickMinutes').value = 30;
-      await loadTasks();
-      buildWeek({ silent: true, render: false });
-      renderPersonalViews();
-      toast('Шаг добавлен в неделю', 'success');
-    } catch (err) {
-      if (!(err instanceof OfflineError)) toast(err.message, 'error');
-    }
-  }
-
-  async function completeTask(id) {
-    if (!state.userId) return;
-    try {
-      const res = await api(`/api/tasks/${id}/complete`, { method: 'POST' });
-      await Promise.allSettled([loadTasks(), loadProgress()]);
-      renderDashboard();
-      renderGoals();
-      renderWeek();
-      if (res?.xp_earned) toast(`+${res.xp_earned} XP за задачу`, 'success');
-      if (res?.new_achievements?.length) toast(`Достижение: ${res.new_achievements.join(', ')}`, 'success', 4200);
-    } catch (err) {
-      if (!(err instanceof OfflineError)) toast(err.message, 'error');
-    }
-  }
-
-  function addBusyBlock(e) {
-    e?.preventDefault();
-    if (!state.userId) { openUserModal(); return; }
-    const title = $('#busyTitle').value.trim();
-    if (!title) return;
-    const start = $('#busyStart').value;
-    const end = $('#busyEnd').value;
-    if (!start || !end || end <= start) {
-      toast('Время окончания должно быть позже начала', 'warn');
-      return;
-    }
-    const settings = getPlanSettings();
-    settings.blocks.push({
-      id: `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
-      day: Number($('#busyDay').value) || 0,
-      start,
-      end,
-      title,
-    });
-    savePlanSettings(settings);
-    $('#busyTitle').value = '';
-    if ((state.tasks || []).some((task) => task.status !== 'completed')) {
-      buildWeek({ silent: true, render: false });
-    }
-    renderWeek();
-    toast('Блок «вне учёбы» добавлен в расписание дня', 'success');
-  }
-
-  function deleteBusyBlock(id) {
-    if (!state.userId) return;
-    const settings = getPlanSettings();
-    settings.blocks = settings.blocks.filter((block) => String(block.id) !== String(id));
-    savePlanSettings(settings);
-    if ((state.tasks || []).some((task) => task.status !== 'completed')) {
-      buildWeek({ silent: true, render: false });
-    }
-    renderWeek();
-    toast('Блок удалён');
-  }
-
-  async function createSchedule(e) {
-    e?.preventDefault();
-    if (!state.userId) { openUserModal(); return; }
-    try {
-      await api(`/api/users/${state.userId}/schedule`, {
-        method: 'POST',
-        body: {
-          subject: $('#schSubject').value.trim(),
-          lesson_type: $('#schType').value,
-          weekday: Number($('#schWeekday').value),
-          start_time: $('#schStart').value,
-          end_time: $('#schEnd').value,
-          room: $('#schRoom').value.trim() || null,
-          teacher: $('#schTeacher').value.trim() || null,
-        },
-      });
-      $('#scheduleForm').reset();
-      $('#schStart').value = '09:00';
-      $('#schEnd').value = '10:30';
-      $('#scheduleForm').classList.add('is-hidden');
-      await loadSchedule();
-      buildWeek({ silent: true, render: false });
-      renderWeek();
-      toast('Занятие добавлено', 'success');
-    } catch (err) {
-      if (!(err instanceof OfflineError)) toast(err.message, 'error');
-    }
-  }
-
-  async function deleteScheduleItem(id) {
-    try {
-      await api(`/api/users/${state.userId}/schedule/${id}`, { method: 'DELETE' });
-      await loadSchedule();
-      buildWeek({ silent: true, render: false });
-      renderWeek();
-      toast('Занятие удалено');
-    } catch (err) {
-      if (!(err instanceof OfflineError)) toast(err.message, 'error');
-    }
-  }
-
-  async function importIcs(file) {
-    if (!state.userId) { openUserModal(); return; }
-    if (!file) return;
-    try {
-      const form = new FormData();
-      form.append('file', file);
-      const res = await api(`/api/users/${state.userId}/schedule/import`, { method: 'POST', body: form });
-      await loadSchedule();
-      buildWeek({ silent: true, render: false });
-      renderWeek();
-      toast(res?.message || `Импортировано: ${res?.imported ?? 0}, обновлено: ${res?.updated ?? 0}`, 'success', 4500);
-    } catch (err) {
-      if (!(err instanceof OfflineError)) toast(err.message, 'error', 5000);
-    }
-  }
-
-  // -------------------- Confirm dialog --------------------
-  function confirmDialog(title, text) {
-    return new Promise((resolve) => {
-      $('#confirmTitle').textContent = title;
-      $('#confirmText').textContent = text || '';
-      $('#confirmModal').classList.add('is-open');
-      state.confirm = resolve;
-    });
-  }
-
-  function closeConfirm(result) {
-    $('#confirmModal').classList.remove('is-open');
-    if (state.confirm) { state.confirm(result); state.confirm = null; }
-  }
-
-  // -------------------- Events --------------------
+  // -------------------- События --------------------
   function bindEvents() {
+    // Модалки: закрытие по крестику/фону/кнопкам «Отмена»
     document.addEventListener('click', (e) => {
+      const closeEl = e.target.closest('[data-close-modal]');
+      if (closeEl) {
+        const id = closeEl.dataset.closeModal;
+        if (id === 'userModal') closeUserModal();
+        else closeModal(id);
+        return;
+      }
+
       const routeBtn = e.target.closest('[data-route]');
       if (routeBtn) {
         e.preventDefault();
-        setRoute(routeBtn.dataset.route, {
-          studyTab: routeBtn.dataset.studyTab,
-          profileTab: routeBtn.dataset.profileTab,
-        });
+        setRoute(routeBtn.dataset.route, { studyTab: routeBtn.dataset.studyTab, profileTab: routeBtn.dataset.profileTab });
+        return;
       }
+
+      const openProfile = e.target.closest('[data-open-profile]');
+      if (openProfile) { openUserModal(); return; }
+
+      const openGoal = e.target.closest('[data-open-goal], #goalEmptyBtn');
+      if (openGoal) { openGoalModal(); return; }
+
+      const openTask = e.target.closest('[data-open-task], #addTaskBtn');
+      if (openTask) { openTaskModal(); return; }
+
+      const addStep = e.target.closest('[data-add-step]');
+      if (addStep) { openTaskModal(addStep.dataset.addStep); return; }
+
+      const modeBtn = e.target.closest('[data-chat-mode]');
+      if (modeBtn) { setChatMode(modeBtn.dataset.chatMode); $('#chatInput')?.focus(); return; }
+
+      const ask = e.target.closest('[data-ask]');
+      if (ask) { setRoute('chat'); sendChat(ask.dataset.ask); return; }
+
+      const done = e.target.closest('[data-complete-task]');
+      if (done && !done.disabled) { completeTask(Number(done.dataset.completeTask)); return; }
+
+      const delGoal = e.target.closest('[data-del-goal]');
+      if (delGoal) { deleteGoal(Number(delGoal.dataset.delGoal)); return; }
+
+      const challengeBtn = e.target.closest('[data-challenge-btn]');
+      if (challengeBtn && !challengeBtn.disabled) {
+        if (!state.userId) { openUserModal(); return; }
+        saveStore('challenge_done', localDate());
+        toast('Челлендж дня отмечен', 'success');
+        renderHome();
+        return;
+      }
+
+      const delBusy = e.target.closest('[data-del-busy]');
+      if (delBusy) { deleteBusyBlock(delBusy.dataset.delBusy); return; }
+
+      const delSch = e.target.closest('[data-del-schedule]');
+      if (delSch) { deleteScheduleItem(Number(delSch.dataset.delSchedule)); return; }
+
+      const filterBtn = e.target.closest('[data-task-filter]');
+      if (filterBtn) {
+        $$('.filter-chip[data-task-filter]').forEach((b) => b.classList.remove('is-active'));
+        filterBtn.classList.add('is-active');
+        state.taskFilter = filterBtn.dataset.taskFilter;
+        renderTasks();
+        return;
+      }
+
+      const planTask = e.target.closest('[data-plan-task]');
+      if (planTask) return; // обработчик на самой кнопке
     });
 
-    window.addEventListener('hashchange', () => {
-      const r = routeFromHash();
-      if (r !== state.route) setRoute(r, { push: false });
-    });
-
+    // Меню на мобильных
     $('#menuBtn').addEventListener('click', openSidebar);
     $('#sidebarClose').addEventListener('click', closeSidebar);
     $('#sidebarOverlay').addEventListener('click', closeSidebar);
 
-    // user card / modal
-    $('#userCard').addEventListener('click', () => {
+    // Профиль / онбординг
+    $('#userChip').addEventListener('click', () => {
       if (!state.userId) openUserModal();
       else setRoute('profile');
     });
-    $('#logoutBtn').addEventListener('click', openUserModal);
-    $('#userModalClose').addEventListener('click', closeUserModal);
-    $('#userModalBackdrop').addEventListener('click', closeUserModal);
-    $('#userSkipBtn').addEventListener('click', closeUserModal);
     $('#userForm').addEventListener('submit', createUser);
+    $('#userSkipBtn').addEventListener('click', () => {
+      closeUserModal();
+      toast('Можно продолжить как гость — создать профиль можно в разделе «Профиль».', 'info', 4200);
+    });
+    $('#logoutBtn').addEventListener('click', openUserModal);
     document.addEventListener('click', (e) => {
       const pick = e.target.closest('[data-pick-user]');
       if (pick) pickUser(pick.dataset.pickUser);
     });
 
-    // confirm
+    // Подтверждение
     $('#confirmCancel').addEventListener('click', () => closeConfirm(false));
     $('#confirmBackdrop').addEventListener('click', () => closeConfirm(false));
     $('#confirmOk').addEventListener('click', () => closeConfirm(true));
 
-    // offline retry
+    // Восстановление связи
     $('#offlineRetry').addEventListener('click', async () => {
       const h = await loadHealth();
       if (h) {
         setOffline(false);
-        await Promise.allSettled([loadStats(), loadDisciplines(), loadDocuments()]);
+        await refreshKnowledge();
+        if (state.userId) await refreshPersonal();
         toast('Связь восстановлена', 'success');
       }
     });
 
-    // study tabs
-    $$('#studyTabs .segmented__btn').forEach((btn) => {
-      btn.addEventListener('click', () => setStudyTab(btn.dataset.studyTab));
-    });
+    // Навигация по разделам учёбы / профиля
+    $$('#studyTabs .segmented__btn').forEach((btn) => btn.addEventListener('click', () => setStudyTab(btn.dataset.studyTab)));
+    $$('#profileTabs .segmented__btn').forEach((btn) => btn.addEventListener('click', () => setProfileTab(btn.dataset.profileTab)));
 
-    // chat
-    $('#chatForm').addEventListener('submit', (e) => { e.preventDefault(); sendChat($('#chatInput').value); });
-    $('#chatInput').addEventListener('input', (e) => autoGrow(e.target));
-    $('#chatInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat($('#chatInput').value); }
-    });
-    $('#chatClearBtn').addEventListener('click', clearChat);
-    document.addEventListener('click', (e) => {
-      const modeBtn = e.target.closest('[data-chat-mode]');
-      if (modeBtn) {
-        setChatMode(modeBtn.dataset.chatMode);
-        $('#chatInput')?.focus();
-      }
-      const ask = e.target.closest('[data-ask]');
-      if (ask) { setRoute('chat'); sendChat(ask.dataset.ask); }
-      const toggle = e.target.closest('[data-toggle-sources]');
-      if (toggle) {
-        const list = toggle.parentElement.querySelector('.sources__list');
-        if (list) list.classList.toggle('is-hidden');
-      }
-    });
-
-    // plan
+    // План по темам
     $('#planForm').addEventListener('submit', runPlan);
     $$('#planDays .segmented__btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2527,101 +2158,50 @@
       });
     });
 
-    // quiz
-    $('#quizForm').addEventListener('submit', runQuiz);
-    $('#quizCount').addEventListener('input', (e) => { $('#quizCountValue').textContent = e.target.value; });
-    $('#quizResult').addEventListener('click', (e) => {
-      const toggle = e.target.closest('[data-quiz-answer]');
-      if (toggle) {
-        const box = document.querySelector(`[data-quiz-answer-box="${toggle.dataset.quizAnswer}"]`);
-        if (box) {
-          const hidden = box.classList.toggle('is-hidden');
-          toggle.textContent = hidden ? 'Показать ответ' : 'Скрыть ответ';
-          toggle.setAttribute('aria-expanded', String(!hidden));
-        }
-      }
-      const showAll = e.target.closest('#quizShowAll');
-      if (showAll) {
-        const boxes = $$('[data-quiz-answer-box]');
-        const anyHidden = boxes.some((b) => b.classList.contains('is-hidden'));
-        boxes.forEach((b) => b.classList.toggle('is-hidden', !anyHidden));
-        $$('[data-quiz-answer]').forEach((btn) => {
-          btn.textContent = anyHidden ? 'Скрыть ответ' : 'Показать ответ';
-          btn.setAttribute('aria-expanded', String(anyHidden));
-        });
-        showAll.textContent = anyHidden ? 'Скрыть все ответы' : 'Показать все ответы';
-      }
-      if (e.target.closest('#quizShowAnswers')) $('#quizAnswers')?.classList.toggle('is-hidden');
-      if (e.target.closest('#quizSaveResult')) saveQuizResult();
+    // Чат
+    $('#chatForm').addEventListener('submit', (e) => { e.preventDefault(); sendChat($('#chatInput').value); });
+    $('#chatInput').addEventListener('input', (e) => autoGrow(e.target));
+    $('#chatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat($('#chatInput').value); }
     });
+    $('#chatClearBtn').addEventListener('click', () => { clearChat(); setChatMode(state.chatMode); $('#chatInput')?.focus(); });
 
-    // interactive quiz controls
+    // Проверка знаний
+    $('#quizForm').addEventListener('submit', runQuiz);
     $('#quizResult').addEventListener('click', (e) => {
+      if (e.target.closest('#quizSaveResult')) { saveQuizResult(); return; }
       if (!liveQuiz) return;
-      if (e.target.closest('[data-iq-reveal]')) {
-        liveQuiz.revealed = true;
-        drawLiveQuiz();
-        return;
-      }
+      if (e.target.closest('[data-iq-reveal]')) { liveQuiz.revealed = true; drawLiveQuiz(); return; }
       if (e.target.closest('[data-iq-known]')) {
-        liveQuiz.known += 1;
-        liveQuiz.index += 1;
-        liveQuiz.revealed = false;
-        drawLiveQuiz();
-        return;
+        liveQuiz.known += 1; liveQuiz.index += 1; liveQuiz.revealed = false; drawLiveQuiz(); return;
       }
       if (e.target.closest('[data-iq-repeat]')) {
-        liveQuiz.repeat.push(liveQuiz.items[liveQuiz.index]);
-        liveQuiz.index += 1;
-        liveQuiz.revealed = false;
-        drawLiveQuiz();
-        return;
+        liveQuiz.repeat.push(liveQuiz.items[liveQuiz.index]); liveQuiz.index += 1; liveQuiz.revealed = false; drawLiveQuiz(); return;
       }
       if (e.target.closest('[data-iq-again]')) {
-        liveQuiz.index = 0;
-        liveQuiz.known = 0;
-        liveQuiz.repeat = [];
-        liveQuiz.revealed = false;
-        liveQuiz.showList = false;
-        drawLiveQuiz();
-        return;
+        liveQuiz.index = 0; liveQuiz.known = 0; liveQuiz.repeat = []; liveQuiz.revealed = false; liveQuiz.showList = false; drawLiveQuiz(); return;
       }
-      if (e.target.closest('[data-iq-list]')) {
-        liveQuiz.showList = !liveQuiz.showList;
-        drawLiveQuiz();
-      }
+      if (e.target.closest('[data-iq-list]')) { liveQuiz.showList = !liveQuiz.showList; drawLiveQuiz(); }
     });
 
-    // Escape: закрыть открытые окна и мобильное меню
-    document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape') return;
-      if ($('#userModal')?.classList.contains('is-open')) closeUserModal();
-      if ($('#confirmModal')?.classList.contains('is-open')) closeConfirm(false);
-      closeSidebar();
-    });
-
-    // study: week plan + skills
-    // Optional chaining: старый закэшированный index.html не должен ломать весь app.js.
-    $('#weekQuickForm')?.addEventListener('submit', createWeekStep);
-    $('#buildWeekBtn')?.addEventListener('click', () => {
-      if (!state.userId) return openUserModal();
+    // Учёба: неделя и настройки
+    $('#buildWeekBtn').addEventListener('click', () => {
+      if (!state.userId) { openUserModal(); return; }
       buildWeek();
     });
-    $('#refreshWeekBtn')?.addEventListener('click', async () => {
-      await refreshPersonal();
-      buildWeek({ silent: true, render: false });
-      renderPersonalViews();
-      toast('Данные обновлены');
+    $('#openWeekSettings').addEventListener('click', () => {
+      if (!state.userId) { openUserModal(); toast('Сначала создайте профиль — настройки недели сохраняются в нём', 'warn'); return; }
+      renderPlanSettings();
+      openModal('weekModal');
     });
-    $('#planHours')?.addEventListener('change', () => {
+    $('#planHours').addEventListener('change', () => {
       const settings = getPlanSettings();
       settings.hours = Number($('#planHours').value) || 2;
       savePlanSettings(settings);
       if ((state.tasks || []).some((t) => t.status !== 'completed')) buildWeek({ silent: true, render: false });
-      renderWeek();
+      renderWeek(); renderHome();
     });
-    $('#busyForm')?.addEventListener('submit', addBusyBlock);
-    $('#planRestDays')?.addEventListener('click', (e) => {
+    $('#planRestDays').addEventListener('click', (e) => {
       const chip = e.target.closest('[data-plan-rest]');
       if (!chip) return;
       chip.classList.toggle('is-active');
@@ -2629,18 +2209,29 @@
       settings.rest = $$('#planRestDays .filter-chip.is-active').map((btn) => Number(btn.dataset.planRest));
       savePlanSettings(settings);
       if ((state.tasks || []).some((t) => t.status !== 'completed')) buildWeek({ silent: true, render: false });
-      renderWeek();
+      renderWeek(); renderHome();
     });
-    $('#skillsGrid')?.addEventListener('change', (e) => {
+    $('#busyForm').addEventListener('submit', addBusyBlock);
+    $('#scheduleForm').addEventListener('submit', createSchedule);
+    $('#icsInput').addEventListener('change', (e) => { importIcs(e.target.files?.[0]); e.target.value = ''; });
+    $('#skillsGrid').addEventListener('change', (e) => {
       const input = e.target.closest('[data-skill-id]');
       if (input) toggleSkill(input.dataset.skillId, input.checked);
     });
 
-    // knowledge
-    $('#openUploadBtn').addEventListener('click', () => { setRoute('knowledge'); setTimeout(() => $('#fileInput').click(), 220); });
-    $('#uploadZone').addEventListener('click', () => $('#fileInput').click());
+    // Профиль: цели, задачи
+    $('#addGoalBtn').addEventListener('click', openGoalModal);
+    $('#goalForm').addEventListener('submit', createGoal);
+    $('#taskForm').addEventListener('submit', createTask);
+
+    // Документы
+    $('#topUploadBtn').addEventListener('click', () => {
+      setRoute('documents');
+      setTimeout(() => $('#fileInput')?.click(), 220);
+    });
+    $('#uploadZone').addEventListener('click', (e) => { if (!e.target.closest('label,button')) $('#fileInput')?.click(); });
     $('#uploadZone').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#fileInput').click(); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#fileInput')?.click(); }
     });
     $('#fileInput').addEventListener('change', (e) => { handleFiles(e.target.files); e.target.value = ''; });
     $('#uploadZone').addEventListener('dragover', (e) => { e.preventDefault(); $('#uploadZone').classList.add('dragover'); });
@@ -2653,110 +2244,33 @@
     $('#kbDemoBtn').addEventListener('click', loadDemo);
     $('#kbResetBtn').addEventListener('click', resetIndex);
 
-    // profile tabs
-    $$('#profileTabs .segmented__btn').forEach((btn) => {
-      btn.addEventListener('click', () => setProfileTab(btn.dataset.profileTab));
-    });
-
-    // goals
-    $('#addGoalBtn').addEventListener('click', () => {
-      if (!state.userId) return openUserModal();
-      $('#goalForm').classList.toggle('is-hidden');
-    });
-    $('#goalCancelBtn').addEventListener('click', () => {
-      $('#goalForm').classList.add('is-hidden');
-      $('#goalForm').reset();
-      $$('#goalAreas .filter-chip').forEach((btn) => btn.classList.remove('is-active'));
-    });
-    $('#goalForm').addEventListener('submit', createGoal);
-    document.addEventListener('click', (e) => {
-      const goalArea = e.target.closest('[data-goal-area]');
-      if (goalArea) goalArea.classList.toggle('is-active');
-      const del = e.target.closest('[data-del-goal]');
-      if (del) deleteGoal(Number(del.dataset.delGoal));
-      const addStep = e.target.closest('[data-add-step]');
-      if (addStep) {
-        setProfileTab('tasks');
-        $('#taskForm')?.classList.remove('is-hidden');
-        const goalSelect = $('#taskGoal');
-        if (goalSelect) goalSelect.value = addStep.dataset.addStep;
-        const titleInput = $('#taskTitle');
-        if (titleInput) {
-          titleInput.placeholder = 'Шаг к цели: что сделаете?';
-          titleInput.focus();
-        }
-        toast('Опишите шаг — он привяжется к цели', 'info');
-      }
-      if (e.target.closest('#goalEmptyBtn')) {
-        $('#goalForm')?.classList.remove('is-hidden');
-        $('#goalTitle')?.focus();
-      }
-      const focusProfile = e.target.closest('[data-focus-profile]');
-      if (focusProfile) openUserModal();
-      const challengeBtn = e.target.closest('[data-challenge-btn]');
-      if (challengeBtn && !challengeBtn.disabled) {
-        if (!state.userId) { openUserModal(); return; }
-        saveStore('challenge_done', localDate());
-        toast('Челлендж дня отмечен', 'success');
-        renderDashboard();
+    // Клавиатура
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if ($('#confirmModal').classList.contains('is-open')) { closeConfirm(false); return; }
+        if ($('#userModal').classList.contains('is-open')) { closeUserModal(); return; }
+        ['goalModal', 'taskModal', 'weekModal'].forEach(closeModal);
+        closeSidebar();
       }
     });
 
-    // tasks
-    $('#addTaskBtn').addEventListener('click', () => {
-      if (!state.userId) return openUserModal();
-      $('#taskForm').classList.toggle('is-hidden');
-    });
-    $('#taskCancelBtn').addEventListener('click', () => { $('#taskForm').classList.add('is-hidden'); $('#taskForm').reset(); });
-    $('#taskForm').addEventListener('submit', createTask);
-    document.addEventListener('click', (e) => {
-      const done = e.target.closest('[data-complete-task]');
-      if (done && !done.disabled) completeTask(Number(done.dataset.completeTask));
-    });
-    $$('.filter-chip[data-task-filter]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        $$('.filter-chip[data-task-filter]').forEach((b) => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        state.taskFilter = btn.dataset.taskFilter;
-        renderTasks();
-      });
-    });
-
-    // schedule
-    $('#addScheduleBtn')?.addEventListener('click', () => {
-      if (!state.userId) return openUserModal();
-      $('#scheduleForm')?.classList.toggle('is-hidden');
-    });
-    $('#scheduleCancelBtn')?.addEventListener('click', () => { $('#scheduleForm')?.classList.add('is-hidden'); $('#scheduleForm')?.reset(); });
-    $('#scheduleForm')?.addEventListener('submit', createSchedule);
-    $('#icsInput')?.addEventListener('change', (e) => { importIcs(e.target.files?.[0]); e.target.value = ''; });
-    document.addEventListener('click', (e) => {
-      const del = e.target.closest('[data-del-schedule]');
-      if (del) deleteScheduleItem(Number(del.dataset.delSchedule));
-      const delBusy = e.target.closest('[data-del-busy]');
-      if (delBusy) deleteBusyBlock(delBusy.dataset.delBusy);
+    window.addEventListener('hashchange', () => {
+      const r = routeFromHash();
+      if (r !== state.route) setRoute(r, { push: false });
     });
   }
 
-  // -------------------- Init --------------------
+  // -------------------- Инициализация --------------------
   async function init() {
     bindEvents();
-    renderGoalAreas();
+    clearChat();
     setChatMode('answer');
+    renderSkills();
+    renderProgress();
 
-    const r = routeFromHash();
-    state.route = r;
-    $$('.view').forEach((v) => v.classList.toggle('is-active', v.id === `view-${r}`));
-    $$('.nav__item[data-route]').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.route === r));
-    $('#pageTitle').textContent = ROUTE_META[r].title;
-    $('#pageEyebrow').textContent = ROUTE_META[r].eyebrow;
-
-    if (location.protocol === 'file:') setOffline(true);
-
+    const start = routeFromHash();
     const health = await loadHealth();
-    if (health) {
-      await Promise.allSettled([loadStats(), loadDisciplines(), loadDocuments()]);
-    }
+    if (health) await Promise.allSettled([loadStats(), loadDisciplines(), loadDocuments()]);
 
     if (state.userId) {
       await loadUser();
@@ -2768,14 +2282,24 @@
     }
     renderUser();
     renderProgress();
-    renderStats();
     renderPersonalViews();
+    setRoute(start, { push: false, skipLoad: true });
+    if (start === 'study') renderStudyExtras();
+    if (start === 'profile') refreshPersonal();
+    if (start === 'documents') refreshKnowledge();
+    renderHome();
 
-    if (state.route === 'profile') refreshPersonal();
-    if (state.route === 'knowledge') refreshKnowledge();
-
-    // Онбординг: при первом визите без профиля предлагаем создать его (можно пропустить).
+    if (document.documentElement.dataset.offline === '1') setOffline(true);
     if (!state.userId && localStorage.getItem(SKIP_KEY) !== '1') openUserModal();
+  }
+
+  function renderStudyExtras() {
+    renderPlanSettings();
+    state.week = readWeek();
+    if (!state.week && (state.tasks || []).some((t) => t.status !== 'completed')) buildWeek({ silent: true, render: false });
+    renderWeek();
+    renderSkills();
+    renderQuizStats();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

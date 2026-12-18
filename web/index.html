@@ -7,72 +7,59 @@
   <title>ИИ-наставник УрФУ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/styles.css">
-  <link rel="stylesheet" href="/static/personal.css?v=personal3">
+  <link rel="stylesheet" href="/static/styles.css?v=concept21">
 </head>
 <body>
-  <div class="ambient ambient--a" aria-hidden="true"></div>
-  <div class="ambient ambient--b" aria-hidden="true"></div>
-
-  <div class="app">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar__top">
-        <a class="brand" href="#/dashboard" aria-label="На главную">
-          <span class="brand__mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="34" height="34" fill="none">
-              <rect width="32" height="32" rx="11" fill="currentColor" fill-opacity=".12"/>
-              <path d="M9 21.5 16 9l7 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M11.5 17h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-              <circle cx="16" cy="14.5" r="1.2" fill="#5FCBAF"/>
-            </svg>
-          </span>
-          <span class="brand__name">
-            <span class="brand__title">ИИ-наставник</span>
-            <span class="brand__sub">УрФУ · учебный помощник</span>
-          </span>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Боковое меню">
+      <div class="sidebar__head">
+        <a class="logo" href="#/home" aria-label="На главную">
+          <span class="logo__mark" aria-hidden="true">И</span>
+          <span class="logo__text"><b>ИИ-наставник</b><small>УрФУ · учебный помощник</small></span>
         </a>
-        <button class="icon-btn icon-btn--ghost sidebar__close" id="sidebarClose" aria-label="Закрыть меню">
+        <button class="icon-btn sidebar__close" id="sidebarClose" aria-label="Закрыть меню">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
       </div>
 
       <nav class="nav" aria-label="Основная навигация">
-        <button class="nav__item is-active" data-route="dashboard">
-          <span class="nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.8V21h13V9.8"/></svg></span>
-          <span>Обзор</span>
+        <p class="nav__label">Обучение</p>
+        <button class="nav__item is-active" data-route="home" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.8V21h13V9.8"/></svg>
+          <span>Сегодня</span>
         </button>
-        <button class="nav__item" data-route="chat">
-          <span class="nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+        <button class="nav__item" data-route="chat" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span>Наставник</span>
         </button>
-        <button class="nav__item" data-route="study">
-          <span class="nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+        <button class="nav__item" data-route="study" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>Учёба</span>
         </button>
-        <button class="nav__item" data-route="knowledge">
-          <span class="nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v18M3 7.5 12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12.5 12 17l9-4.5"/></svg></span>
-          <span>База знаний</span>
+        <button class="nav__item" data-route="profile" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span>Профиль</span>
+        </button>
+        <p class="nav__label">Материалы</p>
+        <button class="nav__item" data-route="documents" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+          <span>Документы</span>
         </button>
       </nav>
 
-      <div class="sidebar__footer">
-        <button class="user-card" id="userCard" aria-label="Открыть профиль">
-          <span class="user-card__avatar" id="userAvatar">?</span>
-          <span class="user-card__meta">
-            <span class="user-card__name" id="userName">Гость</span>
-            <span class="user-card__sub" id="userSub">Профиль и прогресс</span>
-          </span>
-          <span class="user-card__arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 6 6 6-6 6"/></svg>
-          </span>
+      <div class="sidebar__foot">
+        <button class="user-chip" id="userChip" type="button" aria-label="Открыть профиль">
+          <span class="avatar avatar--sm" id="userAvatar">?</span>
+          <span class="user-chip__text"><b id="userName">Гость</b><small id="userSub">Создать профиль</small></span>
+          <span class="user-chip__chev" aria-hidden="true">›</span>
         </button>
         <p class="sidebar__note">Ответы опираются только на загруженные документы.</p>
       </div>
     </aside>
 
-    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <div class="main">
       <header class="topbar">
@@ -80,287 +67,156 @@
           <button class="icon-btn topbar__menu" id="menuBtn" aria-label="Открыть меню">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           </button>
-          <div class="topbar__heading">
-            <p class="eyebrow" id="pageEyebrow">Рабочее пространство</p>
-            <h1 class="topbar__title" id="pageTitle">Обзор</h1>
+          <div>
+            <p class="topbar__eyebrow" id="pageEyebrow">Главная</p>
+            <h1 class="topbar__title" id="pageTitle">Сегодня</h1>
           </div>
         </div>
         <div class="topbar__right">
-          <div class="status-pill" id="statusPill" title="Состояние сервиса">
-            <span class="status-pill__dot" id="statusDot"></span>
-            <span class="status-pill__text" id="statusText">Подключение…</span>
-          </div>
-          <button class="btn btn--primary btn--sm topbar__upload" id="openUploadBtn">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 20h16"/></svg>
-            <span>Документ</span>
-          </button>
+          <span class="status" id="statusPill" title="Состояние сервиса">
+            <i class="status__dot" id="statusDot"></i><span id="statusText">Подключение…</span>
+          </span>
+          <button class="btn btn--primary btn--sm" id="topUploadBtn" type="button">+ Документ</button>
         </div>
       </header>
 
       <div class="offline-banner is-hidden" id="offlineBanner" role="alert">
-        <div class="offline-banner__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-        </div>
-        <div class="offline-banner__body">
-          <strong>Нет связи с сервером</strong>
-          <p>Похоже, страница открыта без запущенного бэкенда. Запустите <code>py -m mentor.cli serve</code> в папке проекта и откройте <code>http://127.0.0.1:8000</code>.</p>
-        </div>
-        <button class="btn btn--ghost btn--sm" id="offlineRetry">Проверить снова</button>
+        <span>Нет связи с сервером. Запустите <code>py -m mentor.cli serve</code> и обновите страницу.</span>
+        <button class="btn btn--ghost btn--sm" id="offlineRetry" type="button">Повторить</button>
       </div>
 
       <main class="content">
 
-        <!-- ================= DASHBOARD ================= -->
-        <section class="view is-active" id="view-dashboard">
-          <div class="hero">
-            <div class="hero__copy">
-              <p class="hero__eyebrow">Персональный ИИ-наставник</p>
-              <h2 class="hero__title">Учитесь спокойно.<br><span>Двигайтесь уверенно.</span></h2>
-              <p class="hero__lead">Задайте вопрос по учебной программе, соберите реалистичный план подготовки или проверьте знания. Наставник отвечает по загруженным документам и показывает источники.</p>
-              <div class="hero__actions">
-                <button class="btn btn--primary" data-route="chat">Спросить наставника</button>
-                <button class="btn btn--ghost" data-route="study" data-study-tab="quiz">Проверить знания</button>
+        <!-- ===================== СЕГОДНЯ ===================== -->
+        <section class="view is-active" id="view-home">
+          <div class="home-grid">
+            <div class="home-main">
+              <div class="banner banner--soft is-hidden" id="homeNoDocs">
+                <div>
+                  <b>В базе пока нет документов</b>
+                  <p class="small muted">Загрузите рабочую программу или включите демо-данные — наставник будет отвечать по ним.</p>
+                </div>
+                <button class="btn btn--primary btn--sm" type="button" data-route="documents">Открыть документы</button>
+              </div>
+
+              <div class="card focus-card" id="focusCard">
+                <p class="muted small">Загрузка…</p>
+              </div>
+
+              <div class="quick-list" aria-label="Быстрые действия">
+                <button class="quick-row" type="button" data-route="chat">
+                  <span class="quick-row__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  </span>
+                  <span class="quick-row__text"><b>Спросить наставника</b><small>Ответ по вашим документам, с источниками</small></span>
+                  <span class="quick-row__arrow" aria-hidden="true">→</span>
+                </button>
+                <button class="quick-row" type="button" data-route="study" data-study-tab="plan">
+                  <span class="quick-row__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                  </span>
+                  <span class="quick-row__text"><b>Составить план</b><small>На неделю или месяц по темам программы</small></span>
+                  <span class="quick-row__arrow" aria-hidden="true">→</span>
+                </button>
+                <button class="quick-row" type="button" data-route="study" data-study-tab="quiz">
+                  <span class="quick-row__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-.8.7-1.7 1.2-1.7 2.2M12 17h.01"/></svg>
+                  </span>
+                  <span class="quick-row__text"><b>Проверить знания</b><small>Вопросы по теме и разбор ответов</small></span>
+                  <span class="quick-row__arrow" aria-hidden="true">→</span>
+                </button>
               </div>
             </div>
-            <div class="hero__art" aria-hidden="true">
-              <div class="hero__glow hero__glow--blue"></div>
-              <div class="hero__glow hero__glow--peach"></div>
-              <svg class="hero__svg" viewBox="0 0 320 260" fill="none">
-                <rect x="70" y="58" width="150" height="150" rx="30" fill="#EAF1FA"/>
-                <rect x="96" y="86" width="150" height="150" rx="30" fill="#FFFFFF" fill-opacity=".72" stroke="#DCE8F7"/>
-                <path d="M124 128h66M124 150h92M124 172h54" stroke="#B9CFE8" stroke-width="7" stroke-linecap="round"/>
-                <circle cx="248" cy="72" r="30" fill="#EAF8F4"/>
-                <path d="M236 72l8 8 16-17" stroke="#3EAF93" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="86" cy="196" r="22" fill="#FBF1EA"/>
-                <path d="M78 196h16M86 188v16" stroke="#D99167" stroke-width="4" stroke-linecap="round"/>
-              </svg>
-            </div>
-          </div>
 
-          <div class="quick-row">
-            <button class="quick-card" data-route="chat">
-              <span class="quick-card__icon quick-card__icon--blue" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              </span>
-              <span class="quick-card__title">Задать вопрос</span>
-              <span class="quick-card__text">Ответ по программе с цитатами из документов</span>
-            </button>
-            <button class="quick-card" data-route="study" data-study-tab="plan">
-              <span class="quick-card__icon quick-card__icon--mint" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 2v4M16 2v4M3 9h18"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg>
-              </span>
-              <span class="quick-card__title">Собрать план</span>
-              <span class="quick-card__text">Подготовка на неделю или месяц</span>
-            </button>
-            <button class="quick-card" data-route="knowledge">
-              <span class="quick-card__icon quick-card__icon--peach" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 20h16"/></svg>
-              </span>
-              <span class="quick-card__title">Загрузить документ</span>
-              <span class="quick-card__text">PDF, DOCX, TXT или MD</span>
-            </button>
+            <aside class="home-side">
+              <div class="card side-card" id="goalCard"></div>
+              <div class="card side-card" id="habitCard"></div>
+            </aside>
           </div>
-
-          <div class="stat-row">
-            <div class="stat-chip"><strong id="statDocs">0</strong><span>документов</span></div>
-            <div class="stat-chip"><strong id="statChunks">0</strong><span>фрагментов</span></div>
-            <div class="stat-chip"><strong id="statDisciplines">0</strong><span>дисциплин</span></div>
-            <div class="stat-chip stat-chip--note"><span id="dashNote">База готова к работе</span></div>
-          </div>
-
-          <section class="panel focus-panel" id="focusPanel">
-            <div class="panel__head panel__head--row">
-              <div>
-                <p class="panel__eyebrow">Личный фокус</p>
-                <h3 class="panel__title" id="focusTitle">С чего начать сегодня</h3>
-              </div>
-              <span class="streak-pill" id="focusStreak">0 дней подряд</span>
-            </div>
-            <div class="focus-grid" id="focusGrid">
-              <div class="focus-block" id="focusTask"></div>
-              <div class="focus-block" id="focusGoal"></div>
-              <div class="focus-block" id="focusChallenge"></div>
-            </div>
-          </section>
         </section>
 
-        <!-- ================= CHAT ================= -->
+        <!-- ===================== НАСТАВНИК ===================== -->
         <section class="view" id="view-chat">
-          <div class="chat-shell panel">
+          <div class="card chat-card">
             <div class="chat-head">
-              <div class="chat-head__who">
-                <span class="mentor-avatar" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.5"/><path d="m9 12 2 2 4-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </span>
-                <div>
-                  <h3 class="chat-head__title">Наставник по учёбе</h3>
-                  <p class="chat-head__sub">Отвечает по документам и показывает источники</p>
-                </div>
+              <div>
+                <h2 class="section-title">Наставник по учёбе</h2>
+                <p class="muted small">Отвечает по загруженным документам и показывает источники</p>
               </div>
               <div class="chat-head__tools">
-                <select id="chatDiscipline" class="select select--sm" aria-label="Дисциплина">
+                <select class="select select--sm" id="chatDiscipline" aria-label="Дисциплина">
                   <option value="">Все дисциплины</option>
                 </select>
-                <button class="icon-btn" id="chatClearBtn" aria-label="Очистить чат" title="Очистить чат">
+                <button class="icon-btn" id="chatClearBtn" type="button" aria-label="Очистить чат" title="Очистить чат">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h18M8 6V4h8v2M7 6l1 13h8l1-13"/></svg>
                 </button>
               </div>
             </div>
 
-            <div class="chat-messages" id="chatMessages" aria-live="polite">
-              <div class="message message--bot">
-                <div class="message__avatar" aria-hidden="true">AI</div>
-                <div class="message__bubble">
-                  <p class="message__name">Наставник</p>
-                  <div class="message__text">
-                    Привет! Я помогу разобраться в учебных планах и рабочих программах. Спросите о сроках, лабораторных, зачётах или попросите составить план подготовки.
-                  </div>
-                </div>
-              </div>
-            </div>
+            <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
 
             <div class="chat-suggestions" id="chatSuggestions">
-              <button class="chip" data-ask="Сколько лабораторных работ по алгоритмам?">Лабораторные по алгоритмам</button>
-              <button class="chip" data-ask="Какая форма промежуточной аттестации?">Форма аттестации</button>
-              <button class="chip" data-ask="Какие темы есть в курсе?">Темы курса</button>
-              <button class="chip" data-ask="Составь план подготовки на неделю">План на неделю</button>
+              <button class="chip" type="button" data-ask="Сколько лабораторных работ по алгоритмам?">Сколько лабораторных по алгоритмам?</button>
+              <button class="chip" type="button" data-ask="Какая форма промежуточной аттестации?">Форма аттестации</button>
+              <button class="chip" type="button" data-ask="Какие темы есть в курсе?">Темы курса</button>
             </div>
 
-            <div class="chat-mode-row" id="chatModeRow" role="group" aria-label="Режим ответа наставника">
-              <span class="chat-mode-row__label">Режим:</span>
-              <button type="button" class="chip chat-mode__btn is-active" data-chat-mode="answer">Объяснить по документам</button>
-              <button type="button" class="chip chat-mode__btn" data-chat-mode="hints">Подсказки к домашке</button>
-            </div>
-
-            <form class="composer" id="chatForm">
-              <div class="composer__field">
+            <div class="composer-wrap">
+              <div class="mode-row">
+                <span class="mode-row__label">Режим ответа</span>
+                <div class="segmented segmented--sm" id="chatModes" role="group" aria-label="Режим ответа">
+                  <button type="button" class="segmented__btn is-active" data-chat-mode="answer">Объяснить</button>
+                  <button type="button" class="segmented__btn" data-chat-mode="hints">Подсказки к ДЗ</button>
+                </div>
+                <span class="mode-row__hint" id="chatModeHint">Наставник объяснит материал по документам</span>
+              </div>
+              <form class="composer" id="chatForm">
                 <textarea id="chatInput" class="composer__input" rows="1" placeholder="Напишите вопрос…" aria-label="Ваш вопрос"></textarea>
                 <button type="submit" class="composer__send" id="chatSendBtn" aria-label="Отправить">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
                 </button>
-              </div>
-              <p class="composer__hint">Enter — отправить, Shift+Enter — новая строка</p>
-            </form>
+              </form>
+            </div>
           </div>
         </section>
 
-        <!-- ================= STUDY ================= -->
+        <!-- ===================== УЧЁБА ===================== -->
         <section class="view" id="view-study">
-          <div class="segmented segmented--lg" id="studyTabs" role="tablist">
-            <button class="segmented__btn is-active" data-study-tab="plan" role="tab">План подготовки</button>
-            <button class="segmented__btn" data-study-tab="quiz" role="tab">Проверка знаний</button>
+          <div class="segmented study-tabs" id="studyTabs" role="tablist" aria-label="Разделы учёбы">
+            <button class="segmented__btn is-active" data-study-tab="plan" role="tab" type="button">План</button>
+            <button class="segmented__btn" data-study-tab="quiz" role="tab" type="button">Проверка знаний</button>
           </div>
 
           <div class="study-panel is-active" id="study-plan">
-            <div class="panel">
-              <div class="panel__head panel__head--row">
+            <div class="card">
+              <div class="card-head">
                 <div>
-                  <p class="panel__eyebrow">Нагрузка, занятия и отдых</p>
-                  <h3 class="panel__title">Моя неделя</h3>
-                  <p class="panel__sub">Импортируйте расписание или добавьте занятия вручную. Наставник учтёт пары, внеучебные дела и свободные часы, а затем распределит задачи по дням.</p>
+                  <h2 class="section-title">Моя неделя</h2>
+                  <p class="muted small" id="weekSubtitle">Задачи, пары и отдых — по дням</p>
                 </div>
-                <div class="panel__actions">
-                  <label class="btn btn--ghost btn--sm btn--file">
-                    <input type="file" id="icsInput" accept=".ics" hidden>
-                    Импорт .ics
-                  </label>
-                  <button class="btn btn--ghost btn--sm" type="button" id="addScheduleBtn">+ Занятие</button>
-                  <button class="btn btn--ghost btn--sm" type="button" id="refreshWeekBtn">Обновить</button>
+                <div class="card-head__actions">
+                  <button class="btn btn--ghost btn--sm" id="openWeekSettings" type="button">Настроить</button>
+                  <button class="btn btn--primary btn--sm" id="buildWeekBtn" type="button">Собрать неделю</button>
                 </div>
               </div>
-
-              <form class="inline-form is-hidden" id="scheduleForm">
-                <input type="text" id="schSubject" class="input" placeholder="Предмет" required>
-                <div class="inline-form__row">
-                  <select id="schType" class="select">
-                    <option>Лекция</option>
-                    <option>Практика</option>
-                    <option>Лабораторная</option>
-                    <option>Семинар</option>
-                    <option>Консультация</option>
-                  </select>
-                  <select id="schWeekday" class="select">
-                    <option value="0">Понедельник</option>
-                    <option value="1">Вторник</option>
-                    <option value="2">Среда</option>
-                    <option value="3">Четверг</option>
-                    <option value="4">Пятница</option>
-                    <option value="5">Суббота</option>
-                    <option value="6">Воскресенье</option>
-                  </select>
-                </div>
-                <div class="inline-form__row">
-                  <input type="time" id="schStart" class="input" value="09:00" required>
-                  <input type="time" id="schEnd" class="input" value="10:30" required>
-                </div>
-                <div class="inline-form__row">
-                  <input type="text" id="schRoom" class="input" placeholder="Аудитория">
-                  <input type="text" id="schTeacher" class="input" placeholder="Преподаватель">
-                </div>
-                <div class="inline-form__actions">
-                  <button type="button" class="btn btn--ghost btn--sm" id="scheduleCancelBtn">Отмена</button>
-                  <button type="submit" class="btn btn--primary btn--sm">Добавить</button>
-                </div>
-              </form>
-
-              <div class="week-settings">
-                <label class="field week-settings__hours">
-                  <span class="field__label">Часов в день</span>
-                  <input class="input" id="planHours" type="number" min="1" max="12" step="0.5" value="2">
-                </label>
-                <div class="field field--grow">
-                  <span class="field__label">Дни отдыха</span>
-                  <div class="goal-areas" id="planRestDays"></div>
-                </div>
-                <button class="btn btn--primary" type="button" id="buildWeekBtn">Собрать неделю</button>
-              </div>
-
-              <div class="week-busy">
-                <p class="field__label">Важное вне учёбы</p>
-                <p class="week-busy__hint">Тренировка, работа, семья — добавьте блок с днём и временем, и он появится в расписании этого дня.</p>
-                <form class="week-busy__form" id="busyForm">
-                  <input class="input" id="busyTitle" maxlength="120" placeholder="Например: тренировка" required>
-                  <select class="select" id="busyDay" aria-label="День недели">
-                    <option value="0">Понедельник</option>
-                    <option value="1">Вторник</option>
-                    <option value="2">Среда</option>
-                    <option value="3">Четверг</option>
-                    <option value="4">Пятница</option>
-                    <option value="5">Суббота</option>
-                    <option value="6">Воскресенье</option>
-                  </select>
-                  <input class="input" id="busyStart" type="time" value="18:00" aria-label="Начало" required>
-                  <input class="input" id="busyEnd" type="time" value="19:30" aria-label="Конец" required>
-                  <button class="btn btn--ghost btn--sm" type="submit">+ Добавить</button>
-                </form>
-                <div class="week-busy__list" id="busyList"></div>
-              </div>
-
-              <div class="week-grid" id="weekBoard"></div>
-              <p class="week-note" id="weekNote"></p>
-
-              <form class="week-quick" id="weekQuickForm">
-                <input class="input" id="weekQuickTitle" maxlength="200" placeholder="Маленький шаг: например, разобрать тему «хеш-таблицы»" required>
-                <input class="input week-quick__min" id="weekQuickMinutes" type="number" min="5" max="240" step="5" value="30" aria-label="Минут">
-                <button class="btn btn--ghost btn--sm" type="submit">+ Шаг</button>
-              </form>
+              <div class="week-board" id="weekBoard"></div>
+              <p class="week-note small muted" id="weekNote"></p>
             </div>
 
-            <div class="panel">
-              <div class="panel__head">
-                <p class="panel__eyebrow">Учебный маршрут</p>
-                <h3 class="panel__title">План по темам программы</h3>
-                <p class="panel__sub">Наставник соберёт план по реальным темам из рабочей программы.</p>
+            <div class="card" style="margin-top:18px">
+              <div class="card-head">
+                <div>
+                  <h2 class="section-title">План по темам</h2>
+                  <p class="muted small">Темы из рабочей программы — по дням, с задачами и источниками</p>
+                </div>
               </div>
               <form class="form form--row" id="planForm">
                 <label class="field field--grow">
                   <span class="field__label">Дисциплина</span>
-                  <select id="planDiscipline" class="select">
-                    <option value="">Все дисциплины</option>
-                  </select>
+                  <select id="planDiscipline" class="select"><option value="">Все дисциплины</option></select>
                 </label>
                 <label class="field">
-                  <span class="field__label">Горизонт</span>
+                  <span class="field__label">Срок</span>
                   <span class="segmented" id="planDays">
                     <button type="button" class="segmented__btn" data-days="7">7 дней</button>
                     <button type="button" class="segmented__btn is-active" data-days="14">14 дней</button>
@@ -370,265 +226,196 @@
                 <button type="submit" class="btn btn--primary" id="planSubmit">Составить план</button>
               </form>
               <div class="result-area" id="planResult">
-                <div class="empty-state">
-                  <div class="empty-state__icon" aria-hidden="true">◎</div>
-                  <p class="empty-state__title">План ещё не составлен</p>
-                  <p class="empty-state__text">Выберите дисциплину и срок — здесь появится понятный план по дням.</p>
-                </div>
+                <p class="muted small">Выберите дисциплину и срок — план появится здесь.</p>
               </div>
             </div>
+
+            <details class="card details-card">
+              <summary>
+                <span><b>Как учиться эффективнее</b><small class="muted"> — короткие чек-листы для лекций, практик, домашки и повторения</small></span>
+                <span class="details-chev" aria-hidden="true">▾</span>
+              </summary>
+              <div class="skills-grid" id="skillsGrid"></div>
+              <p class="study-tip small muted" id="studyTip"></p>
+            </details>
           </div>
 
           <div class="study-panel" id="study-quiz">
-            <div class="panel">
-              <div class="panel__head">
-                <p class="panel__eyebrow">Самопроверка</p>
-                <h3 class="panel__title">Проверка знаний</h3>
-                <p class="panel__sub">Сначала ответьте сами, затем откройте ответы и сохраните результат — наставник покажет слабые темы.</p>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="section-title">Проверка знаний</h2>
+                  <p class="muted small">Ответьте сами, затем откройте ответ и отметьте, что понятно</p>
+                </div>
               </div>
               <form class="form form--row" id="quizForm">
                 <label class="field field--grow">
                   <span class="field__label">Дисциплина</span>
-                  <select id="quizDiscipline" class="select">
-                    <option value="">Все дисциплины</option>
-                  </select>
+                  <select id="quizDiscipline" class="select"><option value="">Все дисциплины</option></select>
                 </label>
                 <label class="field field--grow">
                   <span class="field__label">Тема</span>
                   <input type="text" id="quizTopic" class="input" placeholder="Например: хеш-таблицы">
                 </label>
                 <label class="field">
-                  <span class="field__label">Вопросов: <b id="quizCountValue">5</b></span>
-                  <input type="range" id="quizCount" class="range" min="3" max="10" value="5">
+                  <span class="field__label">Вопросов</span>
+                  <select id="quizCount" class="select"><option>3</option><option selected>5</option><option>7</option><option>10</option></select>
                 </label>
-                <button type="submit" class="btn btn--primary" id="quizSubmit">Сгенерировать</button>
+                <button type="submit" class="btn btn--primary" id="quizSubmit">Начать</button>
               </form>
               <div class="result-area" id="quizResult">
-                <div class="empty-state">
-                  <div class="empty-state__icon" aria-hidden="true">✦</div>
-                  <p class="empty-state__title">Пока нет вопросов</p>
-                  <p class="empty-state__text">Укажите тему — наставник подготовит вопросы и покажет ответы с источниками.</p>
-                </div>
+                <p class="muted small">Укажите тему — наставник подготовит вопросы и покажет ответы с источниками.</p>
               </div>
             </div>
-
             <div class="quiz-insights">
-              <div class="panel">
-                <div class="panel__head">
-                  <p class="panel__eyebrow">Что подтянуть</p>
-                  <h3 class="panel__title">Слабые темы</h3>
-                  <p class="panel__sub">По результатам проверочных, которые вы сохранили.</p>
-                </div>
+              <div class="card">
+                <h3 class="section-title section-title--sm">Слабые темы</h3>
                 <div class="weak-list" id="weakTopics"></div>
               </div>
-              <div class="panel">
-                <div class="panel__head">
-                  <p class="panel__eyebrow">Динамика</p>
-                  <h3 class="panel__title">История проверочных</h3>
-                </div>
+              <div class="card">
+                <h3 class="section-title section-title--sm">История проверок</h3>
                 <div class="quiz-history" id="quizHistory"></div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ================= KNOWLEDGE ================= -->
-        <section class="view" id="view-knowledge">
-          <div class="knowledge-grid">
-            <div class="panel">
-              <div class="panel__head panel__head--row">
+        <!-- ===================== ПРОФИЛЬ ===================== -->
+        <section class="view" id="view-profile">
+          <div class="card profile-card">
+            <div class="profile-top">
+              <div class="profile-who">
+                <span class="avatar avatar--lg" id="profileAvatar">?</span>
                 <div>
-                  <p class="panel__eyebrow">Документы</p>
-                  <h3 class="panel__title">База знаний</h3>
-                </div>
-                <div class="panel__actions">
-                  <button class="btn btn--ghost btn--sm" id="kbDemoBtn">Демо-данные</button>
-                  <button class="btn btn--ghost btn--sm btn--danger" id="kbResetBtn">Сбросить</button>
+                  <h2 class="profile-name" id="profileName">Гость</h2>
+                  <p class="muted small" id="profileMeta">Создайте профиль, чтобы сохранять цели и прогресс</p>
                 </div>
               </div>
-
-              <div class="upload-zone" id="uploadZone" tabindex="0" role="button" aria-label="Загрузить документы">
-                <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md" multiple hidden>
-                <div class="upload-zone__icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 20h16"/></svg>
-                </div>
-                <p class="upload-zone__title">Перетащите файлы сюда</p>
-                <p class="upload-zone__text">или нажмите для выбора · PDF, DOCX, TXT, MD</p>
-                <p class="upload-zone__note">Для PDF нужен текстовый слой (не скан).</p>
-              </div>
-
-              <div class="upload-queue" id="uploadQueue"></div>
-              <div class="doc-list" id="docList">
-                <div class="empty-hint">Документы ещё не загружены.</div>
-              </div>
+              <button class="btn btn--ghost btn--sm" id="logoutBtn" type="button">Сменить профиль</button>
             </div>
+            <div class="profile-stats">
+              <div class="pstat pstat--level">
+                <span>Уровень <b id="levelNum">1</b> · <b id="xpNum">0</b> XP</span>
+                <div class="progress-track"><div class="progress-track__fill" id="xpBar" style="width:0%"></div></div>
+                <small id="xpHint">0 / 100 до следующего уровня</small>
+              </div>
+              <div class="pstat pstat--num"><b id="pStatDone">0</b><span>выполнено</span></div>
+              <div class="pstat pstat--num"><b id="pStatTotal">0</b><span>всего задач</span></div>
+              <div class="pstat pstat--num"><b id="pStatStreak">0</b><span>дней подряд</span></div>
+            </div>
+            <div class="achievements" id="achievementsList"></div>
+            <details class="details-inline" id="badgesDetails">
+              <summary>Личные вехи</summary>
+              <div class="personal-badges" id="profileBadges"></div>
+            </details>
+          </div>
 
-            <aside class="panel knowledge-side">
-              <div class="panel__head">
-                <p class="panel__eyebrow">Сводка</p>
-                <h3 class="panel__title">Что в базе</h3>
-              </div>
-              <div class="kb-stats">
-                <div class="kb-stat"><span class="kb-stat__value" id="kbDocs">0</span><span class="kb-stat__label">документов</span></div>
-                <div class="kb-stat"><span class="kb-stat__value" id="kbChunks">0</span><span class="kb-stat__label">фрагментов</span></div>
-                <div class="kb-stat"><span class="kb-stat__value" id="kbDisciplines">0</span><span class="kb-stat__label">дисциплин</span></div>
-              </div>
+          <div class="profile-tabs-row">
+            <div class="segmented" id="profileTabs" role="tablist" aria-label="Разделы профиля">
+              <button class="segmented__btn is-active" data-profile-tab="goals" role="tab" type="button">Цели</button>
+              <button class="segmented__btn" data-profile-tab="tasks" role="tab" type="button">Задачи</button>
+            </div>
+          </div>
 
-              <div class="divider"></div>
-              <p class="panel__eyebrow">Дисциплины</p>
-              <div class="discipline-chips" id="kbDisciplineCards">
-                <div class="empty-hint">Пока пусто.</div>
+          <div class="profile-tab is-active" id="ptab-goals">
+            <div class="tab-head">
+              <div>
+                <h2 class="section-title">Мои цели</h2>
+                <p class="muted small">Цель — результат, к которому вы идёте. Шаги — маленькие задачи, которые приближают к нему.</p>
               </div>
+              <button class="btn btn--primary btn--sm" id="addGoalBtn" type="button">+ Новая цель</button>
+            </div>
+            <div class="goal-list" id="goalsList"></div>
+          </div>
 
-              <div class="divider"></div>
-              <div class="meta-block">
-                <div class="meta-row"><span>Эмбеддер</span><b id="metaEmbedder">—</b></div>
-                <div class="meta-row"><span>Хранилище</span><b id="metaStore">—</b></div>
-                <div class="meta-row"><span>Режим ответов</span><b id="metaLlm">—</b></div>
+          <div class="profile-tab" id="ptab-tasks">
+            <div class="tab-head">
+              <div>
+                <h2 class="section-title">Все задачи</h2>
+                <p class="muted small">Каждая задача попадает в «Мою неделю» и приносит XP после выполнения.</p>
               </div>
-            </aside>
+              <button class="btn btn--primary btn--sm" id="addTaskBtn" type="button">+ Новая задача</button>
+            </div>
+            <div class="task-filters" id="taskFilters">
+              <button class="filter-chip is-active" data-task-filter="all" type="button">Все</button>
+              <button class="filter-chip" data-task-filter="planned" type="button">В плане</button>
+              <button class="filter-chip" data-task-filter="completed" type="button">Готово</button>
+            </div>
+            <div class="task-list" id="tasksList"></div>
           </div>
         </section>
 
-        <!-- ================= PROFILE ================= -->
-        <section class="view" id="view-profile">
-          <div class="panel profile-top">
-            <div class="profile-top__who">
-              <span class="profile-top__avatar" id="profileAvatar">?</span>
-              <div>
-                <h3 class="profile-top__name" id="profileName">Гость</h3>
-                <p class="profile-top__meta" id="profileMeta">Создайте профиль, чтобы наставник учитывал ваши цели</p>
+        <!-- ===================== ДОКУМЕНТЫ ===================== -->
+        <section class="view" id="view-documents">
+          <div class="docs-grid">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="section-title">Документы</h2>
+                  <p class="muted small">Учебные планы, рабочие программы и материалы, по которым отвечает наставник</p>
+                </div>
+                <div class="card-head__actions">
+                  <button class="btn btn--ghost btn--sm" id="kbDemoBtn" type="button">Демо-данные</button>
+                  <button class="btn btn--ghost btn--sm btn--danger" id="kbResetBtn" type="button">Сбросить</button>
+                </div>
               </div>
-            </div>
-            <div class="profile-top__actions">
-              <button class="btn btn--ghost btn--sm" id="logoutBtn">Сменить профиль</button>
-            </div>
-            <div class="profile-top__progress">
-              <div class="level-line">
-                <span>Уровень <b id="levelNum">1</b></span>
-                <span><b id="xpNum">0</b> XP</span>
+              <div class="upload-zone" id="uploadZone" tabindex="0" role="button" aria-label="Загрузить документы">
+                <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md" multiple hidden>
+                <div class="upload-zone__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 20h16"/></svg>
+                </div>
+                <div class="upload-zone__text"><b>Загрузить документы</b><p class="muted small">PDF, DOCX, TXT или MD · или перетащите файлы сюда</p></div>
+                <span class="btn btn--primary btn--sm">Выбрать файлы</span>
               </div>
-              <div class="progress-track"><div class="progress-track__fill" id="xpBar" style="width:0%"></div></div>
-              <div class="level-line level-line--muted"><span id="xpHint">0 / 100 до следующего уровня</span></div>
+              <div class="upload-queue" id="uploadQueue"></div>
+              <div class="doc-list" id="docList"></div>
             </div>
-            <div class="profile-top__stats">
-              <div class="mini-stat"><b id="pStatDone">0</b><span>выполнено</span></div>
-              <div class="mini-stat"><b id="pStatTotal">0</b><span>всего задач</span></div>
-              <div class="mini-stat"><b id="pStatRate">0%</b><span>прогресс</span></div>
-              <div class="mini-stat"><b id="pStatStreak">0</b><span>дней подряд</span></div>
-            </div>
-            <div class="achievements" id="achievementsList"></div>
-            <div class="personal-badges" id="profileBadges"></div>
-          </div>
 
-          <div class="segmented" id="profileTabs" role="tablist">
-            <button class="segmented__btn is-active" data-profile-tab="goals" role="tab">Цели и шаги</button>
-            <button class="segmented__btn" data-profile-tab="tasks" role="tab">Все задачи</button>
-          </div>
-
-          <div class="panel profile-tab" id="ptab-tasks">
-            <div class="panel__head panel__head--row">
-              <div>
-                <p class="panel__eyebrow">План действий</p>
-                <h3 class="panel__title">Все задачи</h3>
-                <p class="panel__sub">Задача — это конкретный шаг на 15–40 минут. Привяжите её к цели, чтобы видеть прогресс, или оставьте свободной.</p>
+            <aside class="docs-side">
+              <div class="card side-card">
+                <h3 class="section-title section-title--sm">Что в базе</h3>
+                <div class="kb-stats">
+                  <div><b id="kbDocs">0</b><span>документов</span></div>
+                  <div><b id="kbChunks">0</b><span>фрагментов</span></div>
+                  <div><b id="kbDisciplines">0</b><span>дисциплин</span></div>
+                </div>
+                <div class="divider"></div>
+                <p class="field__label">Дисциплины</p>
+                <div class="discipline-list" id="kbDisciplineCards"><p class="muted small">Пока пусто.</p></div>
               </div>
-              <button class="btn btn--ghost btn--sm" id="addTaskBtn">+ Задача</button>
-            </div>
-            <form class="inline-form is-hidden" id="taskForm">
-              <input type="text" id="taskTitle" class="input" placeholder="Что сделать? Например: разобрать тему «хеш-таблицы»" required maxlength="200">
-              <div class="inline-form__row">
-                <input type="date" id="taskDue" class="input" aria-label="Срок">
-                <select id="taskDifficulty" class="select" aria-label="Сложность">
-                  <option value="1">Легко · 10 XP</option>
-                  <option value="2">Средне · 20 XP</option>
-                  <option value="3">Сложно · 30 XP</option>
-                </select>
-              </div>
-              <div class="inline-form__row">
-                <input type="number" id="taskMinutes" class="input" min="5" max="1440" value="30" placeholder="Минуты" aria-label="Минуты">
-                <select id="taskGoal" class="select" aria-label="Цель"><option value="">Без цели</option></select>
-              </div>
-              <p class="inline-form__hint" id="taskGoalHint">Шаг попадёт в «Мою неделю» и будет учитываться в нагрузке дня.</p>
-              <div class="inline-form__actions">
-                <button type="button" class="btn btn--ghost btn--sm" id="taskCancelBtn">Отмена</button>
-                <button type="submit" class="btn btn--primary btn--sm">Добавить шаг</button>
-              </div>
-            </form>
-            <div class="task-filters">
-              <button class="filter-chip is-active" data-task-filter="all">Все</button>
-              <button class="filter-chip" data-task-filter="planned">В плане</button>
-              <button class="filter-chip" data-task-filter="completed">Готово</button>
-            </div>
-            <div class="task-list" id="tasksList">
-              <div class="empty-hint">Задач пока нет.</div>
-            </div>
-          </div>
-
-          <div class="panel profile-tab is-active" id="ptab-goals">
-            <div class="panel__head panel__head--row">
-              <div>
-                <p class="panel__eyebrow">Цель → шаги</p>
-                <h3 class="panel__title">Мои цели</h3>
-                <p class="panel__sub">Цель — это результат, к которому вы идёте. Шаги — маленькие задачи, которые приближают к нему. Все шаги автоматически попадают в «Мою неделю».</p>
-              </div>
-              <button class="btn btn--ghost btn--sm" id="addGoalBtn">+ Цель</button>
-            </div>
-            <div class="goal-flow" aria-hidden="true">
-              <span class="goal-flow__step"><b>1</b> Сформулируйте цель</span>
-              <span class="goal-flow__arrow">→</span>
-              <span class="goal-flow__step"><b>2</b> Добавьте первый шаг</span>
-              <span class="goal-flow__arrow">→</span>
-              <span class="goal-flow__step"><b>3</b> Отмечайте шаги готовыми</span>
-            </div>
-            <form class="inline-form is-hidden" id="goalForm">
-              <div class="field">
-                <span class="field__label">Какие сферы важны сейчас?</span>
-                <div class="goal-areas" id="goalAreas"></div>
-              </div>
-              <input type="text" id="goalTitle" class="input" placeholder="Цель на 6–12 месяцев" required maxlength="200">
-              <input type="text" id="goalDesc" class="input" placeholder="Почему это важно именно вам?" maxlength="600">
-              <input type="text" id="goalResult" class="input" placeholder="Как поймёте, что получилось?" maxlength="300">
-              <div class="inline-form__row">
-                <input type="date" id="goalDate" class="input" aria-label="Срок цели">
-                <select id="goalPriority" class="select" aria-label="Приоритет">
-                  <option value="1">Низкий приоритет</option>
-                  <option value="2" selected>Средний приоритет</option>
-                  <option value="3">Высокий приоритет</option>
-                </select>
-              </div>
-              <input type="text" id="goalFirstStep" class="input" maxlength="200" placeholder="Первый шаг на 15–30 минут (необязательно)">
-              <p class="inline-form__hint">Если оставить поле пустым, наставник создаст первый шаг автоматически.</p>
-              <div class="inline-form__actions">
-                <button type="button" class="btn btn--ghost btn--sm" id="goalCancelBtn">Отмена</button>
-                <button type="submit" class="btn btn--primary btn--sm">Сохранить цель и первый шаг</button>
-              </div>
-            </form>
-            <div class="goal-list" id="goalsList">
-              <div class="empty-hint">Добавьте цель, чтобы наставник понимал ваш фокус.</div>
-            </div>
+              <details class="card details-card docs-details">
+                <summary>Технические детали<span class="details-chev" aria-hidden="true">▾</span></summary>
+                <div class="meta-list">
+                  <div><span>Эмбеддер</span><b id="metaEmbedder">—</b></div>
+                  <div><span>Хранилище</span><b id="metaStore">—</b></div>
+                  <div><span>Режим ответов</span><b id="metaLlm">—</b></div>
+                </div>
+              </details>
+            </aside>
           </div>
         </section>
       </main>
 
       <footer class="footer">
         <span>ИИ-наставник УрФУ · ответы опираются на загруженные документы</span>
-        <span class="footer__muted" id="footerMeta">extractive · offline</span>
+        <span id="footerMeta"></span>
       </footer>
     </div>
   </div>
 
-  <!-- User modal -->
+  <!-- ===================== МОДАЛКИ ===================== -->
+
+  <!-- Онбординг / профиль -->
   <div class="modal" id="userModal" aria-hidden="true">
-    <div class="modal__backdrop" id="userModalBackdrop"></div>
+    <div class="modal__backdrop" data-close-modal="userModal"></div>
     <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
       <div class="modal__head">
         <div>
-          <p class="panel__eyebrow">Профиль</p>
-          <h3 class="modal__title" id="userModalTitle">Добро пожаловать</h3>
-          <p class="modal__sub">Создайте профиль, чтобы наставник учитывал ваши цели, задачи и расписание.</p>
+          <p class="eyebrow">Профиль</p>
+          <h3 class="modal__title" id="userModalTitle">Давайте познакомимся</h3>
+          <p class="modal__sub">Это нужно, чтобы сохранять цели, задачи и прогресс.</p>
         </div>
-        <button class="icon-btn" id="userModalClose" aria-label="Закрыть">
+        <button class="icon-btn" id="userModalClose" type="button" aria-label="Закрыть" data-close-modal="userModal">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
       </div>
@@ -638,7 +425,7 @@
           <input type="text" id="userNameInput" class="input" placeholder="Как к вам обращаться?" required maxlength="80">
         </label>
         <label class="field">
-          <span class="field__label">Специальность / направление</span>
+          <span class="field__label">Специальность или направление</span>
           <input type="text" id="userSpecInput" class="input" placeholder="Например: Прикладная информатика">
         </label>
         <div class="form__row">
@@ -659,18 +446,16 @@
           </label>
         </div>
         <div class="modal__actions">
-          <button type="button" class="btn btn--ghost" id="userSkipBtn">Без профиля</button>
-          <button type="submit" class="btn btn--primary">Сохранить профиль</button>
+          <button type="button" class="btn btn--ghost" id="userSkipBtn">Продолжить как гость</button>
+          <button type="submit" class="btn btn--primary">Начать</button>
         </div>
       </form>
-      <div class="modal__divider"><span>или выберите существующий</span></div>
-      <div class="user-list" id="userList">
-        <div class="empty-hint">Сохранённых профилей пока нет.</div>
-      </div>
+      <div class="modal__divider"><span>или выбрать сохранённый профиль</span></div>
+      <div class="user-list" id="userList"></div>
     </div>
   </div>
 
-  <!-- Confirm modal -->
+  <!-- Подтверждение -->
   <div class="modal" id="confirmModal" aria-hidden="true">
     <div class="modal__backdrop" id="confirmBackdrop"></div>
     <div class="modal__card modal__card--sm" role="dialog" aria-modal="true">
@@ -687,8 +472,195 @@
     </div>
   </div>
 
+  <!-- Настройки недели -->
+  <div class="modal" id="weekModal" aria-hidden="true">
+    <div class="modal__backdrop" data-close-modal="weekModal"></div>
+    <div class="modal__card modal__card--wide" role="dialog" aria-modal="true" aria-labelledby="weekModalTitle">
+      <div class="modal__head">
+        <div>
+          <p class="eyebrow">Моя неделя</p>
+          <h3 class="modal__title" id="weekModalTitle">Настройки недели</h3>
+          <p class="modal__sub">Нагрузка, отдых и расписание — наставник учтёт это при распределении задач.</p>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Закрыть" data-close-modal="weekModal">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="settings-grid">
+        <section class="settings-block">
+          <h4 class="settings-title">Нагрузка и отдых</h4>
+          <div class="form__row">
+            <label class="field">
+              <span class="field__label">Часов на задачи в день</span>
+              <input class="input" id="planHours" type="number" min="1" max="12" step="0.5" value="2">
+            </label>
+            <div class="field">
+              <span class="field__label">Дни отдыха</span>
+              <div class="goal-areas" id="planRestDays"></div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <p class="field__label">Важное вне учёбы</p>
+          <form class="inline-form" id="busyForm">
+            <input class="input" id="busyTitle" maxlength="120" placeholder="Например: тренировка" required>
+            <div class="inline-form__row">
+              <select class="select" id="busyDay" aria-label="День недели">
+                <option value="0">Пн</option><option value="1">Вт</option><option value="2">Ср</option><option value="3">Чт</option><option value="4">Пт</option><option value="5">Сб</option><option value="6">Вс</option>
+              </select>
+              <input class="input" id="busyStart" type="time" value="18:00" aria-label="Начало" required>
+              <input class="input" id="busyEnd" type="time" value="19:30" aria-label="Конец" required>
+            </div>
+            <button class="btn btn--ghost btn--sm" type="submit">+ Добавить блок</button>
+          </form>
+          <div class="busy-list" id="busyList"></div>
+        </section>
+
+        <section class="settings-block">
+          <h4 class="settings-title">Расписание занятий</h4>
+          <div class="schedule-actions">
+            <label class="btn btn--ghost btn--sm btn--file">
+              <input type="file" id="icsInput" accept=".ics" hidden>
+              Импорт .ics
+            </label>
+            <span class="muted small">или добавьте занятие вручную</span>
+          </div>
+          <form class="inline-form" id="scheduleForm">
+            <input type="text" id="schSubject" class="input" placeholder="Предмет" required>
+            <div class="inline-form__row">
+              <select id="schType" class="select">
+                <option>Лекция</option><option>Практика</option><option>Лабораторная</option><option>Семинар</option><option>Консультация</option>
+              </select>
+              <select id="schWeekday" class="select">
+                <option value="0">Пн</option><option value="1">Вт</option><option value="2">Ср</option><option value="3">Чт</option><option value="4">Пт</option><option value="5">Сб</option><option value="6">Вс</option>
+              </select>
+            </div>
+            <div class="inline-form__row">
+              <input type="time" id="schStart" class="input" value="09:00" required>
+              <input type="time" id="schEnd" class="input" value="10:30" required>
+            </div>
+            <div class="inline-form__row">
+              <input type="text" id="schRoom" class="input" placeholder="Аудитория">
+              <input type="text" id="schTeacher" class="input" placeholder="Преподаватель">
+            </div>
+            <button class="btn btn--ghost btn--sm" type="submit">+ Добавить занятие</button>
+          </form>
+          <div class="schedule-list" id="scheduleList"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Новая цель -->
+  <div class="modal" id="goalModal" aria-hidden="true">
+    <div class="modal__backdrop" data-close-modal="goalModal"></div>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+      <div class="modal__head">
+        <div>
+          <p class="eyebrow">Цели</p>
+          <h3 class="modal__title" id="goalModalTitle">Новая цель</h3>
+          <p class="modal__sub">Сформулируйте результат — наставник добавит первый шаг и распределит его по неделе.</p>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Закрыть" data-close-modal="goalModal">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <form class="form" id="goalForm">
+        <label class="field">
+          <span class="field__label">Цель</span>
+          <input type="text" id="goalTitle" class="input" placeholder="Например: сдать сессию без пересдач" required maxlength="200">
+        </label>
+        <div class="form__row">
+          <label class="field">
+            <span class="field__label">Сфера</span>
+            <select id="goalArea" class="select">
+              <option value="Учёба">Учёба</option>
+              <option value="Карьера">Карьера</option>
+              <option value="Здоровье">Здоровье</option>
+              <option value="Отношения">Отношения</option>
+              <option value="Хобби">Хобби</option>
+              <option value="Финансы">Финансы</option>
+              <option value="Личное развитие">Личное развитие</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field__label">Срок</span>
+            <input type="date" id="goalDate" class="input">
+          </label>
+        </div>
+        <label class="field">
+          <span class="field__label">Почему это важно</span>
+          <input type="text" id="goalDesc" class="input" placeholder="Необязательно" maxlength="600">
+        </label>
+        <label class="field">
+          <span class="field__label">Как поймёте, что получилось</span>
+          <input type="text" id="goalResult" class="input" placeholder="Необязательно" maxlength="300">
+        </label>
+        <label class="field">
+          <span class="field__label">Первый шаг</span>
+          <input type="text" id="goalFirstStep" class="input" placeholder="Например: составить список тем — 30 минут" maxlength="200">
+        </label>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" id="goalCancelBtn" data-close-modal="goalModal">Отмена</button>
+          <button type="submit" class="btn btn--primary">Сохранить цель</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Новая задача -->
+  <div class="modal" id="taskModal" aria-hidden="true">
+    <div class="modal__backdrop" data-close-modal="taskModal"></div>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="modal__head">
+        <div>
+          <p class="eyebrow">Задачи</p>
+          <h3 class="modal__title" id="taskModalTitle">Новая задача</h3>
+          <p class="modal__sub">Небольшой шаг на 15–40 минут — его легко начать.</p>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Закрыть" data-close-modal="taskModal">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <form class="form" id="taskForm">
+        <label class="field">
+          <span class="field__label">Что сделать</span>
+          <input type="text" id="taskTitle" class="input" placeholder="Например: разобрать тему «хеш-таблицы»" required maxlength="200">
+        </label>
+        <div class="form__row">
+          <label class="field">
+            <span class="field__label">Срок</span>
+            <input type="date" id="taskDue" class="input">
+          </label>
+          <label class="field">
+            <span class="field__label">Минут</span>
+            <input type="number" id="taskMinutes" class="input" min="5" max="240" step="5" value="30">
+          </label>
+        </div>
+        <div class="form__row">
+          <label class="field">
+            <span class="field__label">Сложность</span>
+            <select id="taskDifficulty" class="select">
+              <option value="1">Легко · 10 XP</option>
+              <option value="2">Средне · 20 XP</option>
+              <option value="3">Сложно · 30 XP</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field__label">Цель</span>
+            <select id="taskGoal" class="select"><option value="">Без цели</option></select>
+          </label>
+        </div>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" id="taskCancelBtn" data-close-modal="taskModal">Отмена</button>
+          <button type="submit" class="btn btn--primary">Добавить задачу</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="/static/app.js?v=personal3"></script>
+  <script src="/static/app.js?v=concept21"></script>
 </body>
 </html>
